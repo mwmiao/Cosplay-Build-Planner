@@ -43,14 +43,14 @@ export function Timeline({
   }));
   return (
     <LightboxGroup images={lightbox}>
-      <ol className="relative space-y-6 border-l-2 border-brand-200 pl-5 dark:border-brand-900" data-testid="timeline">
+      <ol className="relative space-y-6 border-l-2 border-dashed border-brand-300 pl-5 dark:border-brand-700" data-testid="timeline">
         {days.map((d) => (
           <li key={d.day} className="relative">
             <span
               aria-hidden="true"
-              className="absolute -left-[29px] top-1 h-4 w-4 rounded-full border-2 border-white bg-brand-500 dark:border-zinc-950"
+              className="absolute -left-[29px] top-1 h-4 w-4 rounded-full border-2 border-zinc-50 bg-accent-500 shadow-sm dark:border-zinc-950"
             />
-            <h3 className="mb-2 text-sm font-semibold text-zinc-600 dark:text-zinc-300">
+            <h3 className="mb-2 font-display text-base font-semibold text-zinc-600 dark:text-zinc-300">
               <time dateTime={d.day}>{f.date(new Date(`${d.day}T00:00:00.000Z`))}</time>
             </h3>
             <ul className={d.items.length === 1 ? "grid grid-cols-2 gap-3 sm:grid-cols-1" : "grid grid-cols-2 gap-3 sm:grid-cols-3"}>
@@ -69,7 +69,7 @@ export function Timeline({
                   </LightboxThumb>
                   <div className="flex min-w-0 flex-1 flex-col gap-1.5">
                     {item.stage ? (
-                      <span className="self-start rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700 dark:bg-brand-900/40 dark:text-brand-200">
+                      <span className="self-start rounded-md border border-brand-200 bg-brand-50 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-brand-700 dark:border-brand-800 dark:bg-brand-900/40 dark:text-brand-200">
                         {item.stage}
                       </span>
                     ) : null}

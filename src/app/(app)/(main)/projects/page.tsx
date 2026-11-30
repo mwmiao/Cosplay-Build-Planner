@@ -171,8 +171,8 @@ export default async function ProjectsPage({
               />
             ) : (
               <div
-                className={`flex shrink-0 items-center justify-center bg-gradient-to-br from-brand-100 to-accent-100 font-bold text-brand-700 dark:from-brand-900/60 dark:to-accent-700/30 dark:text-brand-200 ${
-                  view === "grid" ? "aspect-[4/3] w-full text-4xl" : "h-20 w-20 rounded-xl text-2xl"
+                className={`flex shrink-0 items-center justify-center swatch font-display font-semibold text-brand-700 dark:text-brand-200 ${
+                  view === "grid" ? "aspect-[4/3] w-full text-4xl" : "h-20 w-20 rounded-lg text-2xl"
                 }`}
               >
                 {p.characterName.slice(0, 1).toUpperCase()}

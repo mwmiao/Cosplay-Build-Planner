@@ -399,8 +399,8 @@ export default async function ProjectPage({
                       aria-label={done ? P.markNotDone(part.name) : P.markDone(part.name)}
                       className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 transition-colors disabled:opacity-60 ${
                         done
-                          ? "border-green-600 bg-green-600 text-white"
-                          : "border-zinc-300 text-transparent hover:border-green-600 hover:text-green-600 dark:border-zinc-600"
+                          ? "border-green-600 bg-green-600 text-white ring-2 ring-inset ring-white/50 dark:ring-black/20"
+                          : "border-dashed border-zinc-400 text-transparent hover:border-solid hover:border-green-600 hover:text-green-600 dark:border-zinc-500"
                       }`}
                     >
                       <CheckIcon className="h-5 w-5" />
