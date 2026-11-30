@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useI18n } from "@/i18n/client";
 import { ConfirmButton } from "./FormBits";
-import { CalendarIcon, CartIcon, CogIcon, FolderIcon, GlobeIcon, PlusIcon } from "./Icons";
+import { CartIcon, CogIcon, GlobeIcon, HangerIcon, PlusIcon, TicketIcon } from "./Icons";
 
 function useItems() {
   const { t } = useI18n();
@@ -13,13 +13,13 @@ function useItems() {
       href: "/projects",
       label: t.nav.projects,
       long: t.nav.projects,
-      Icon: FolderIcon,
+      Icon: HangerIcon,
       match: (p: string) => p.startsWith("/projects") && p !== "/projects/new",
     },
     { href: "/community", label: t.nav.community, long: t.nav.community, Icon: GlobeIcon, match: (p: string) => p.startsWith("/community") },
     // On phones the projects page has its own "New project" button, so the bottom bar shows Events instead.
     { href: "/projects/new", label: t.nav.new, long: t.nav.newProject, Icon: PlusIcon, match: (p: string) => p === "/projects/new", sidebarOnly: true },
-    { href: "/events", label: t.nav.events, long: t.nav.events, Icon: CalendarIcon, match: (p: string) => p.startsWith("/events") },
+    { href: "/events", label: t.nav.events, long: t.nav.events, Icon: TicketIcon, match: (p: string) => p.startsWith("/events") },
     { href: "/shopping", label: t.nav.shopping, long: t.nav.shopping, Icon: CartIcon, match: (p: string) => p.startsWith("/shopping") },
     { href: "/settings", label: t.nav.settings, long: t.nav.settings, Icon: CogIcon, match: (p: string) => p.startsWith("/settings") },
   ];
@@ -47,9 +47,9 @@ export function Sidebar({
   return (
     <nav
       aria-label={t.nav.main}
-      className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-1 border-r border-zinc-200/80 bg-white/75 p-4 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/75 md:flex"
+      className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-1 border-r border-dashed border-zinc-300 bg-zinc-100/80 p-4 backdrop-blur dark:border-zinc-700 dark:bg-zinc-900/80 md:flex"
     >
-      <Link href="/projects" className="mb-6 flex items-center gap-2 px-2 text-lg font-bold">
+      <Link href="/projects" className="mb-6 flex items-center gap-2 px-2 font-display text-xl font-semibold">
         <img src="/icon.svg" alt="" className="h-8 w-8" />
         {t.app.shortName}
       </Link>
@@ -62,7 +62,7 @@ export function Sidebar({
             aria-current={active ? "page" : undefined}
             className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium ${
               active
-                ? "bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-brand-200"
+                ? "bg-brand-600 text-white shadow-[0_2px_0_0_theme(colors.brand.900)] dark:bg-brand-400 dark:text-zinc-950 dark:shadow-none"
                 : "text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
             }`}
           >
@@ -127,7 +127,7 @@ export function BottomNav({ adminBadge = 0 }: { adminBadge?: number }) {
   return (
     <nav
       aria-label={t.nav.main}
-      className="bottom-safe fixed inset-x-0 bottom-0 z-30 border-t border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/90 md:hidden"
+      className="bottom-safe fixed inset-x-0 bottom-0 z-30 border-t border-dashed border-zinc-300 bg-zinc-100/95 backdrop-blur dark:border-zinc-700 dark:bg-zinc-900/95 md:hidden"
     >
       <ul className="mx-auto grid max-w-md grid-cols-5">
         {items.map(({ href, label, Icon, match }) => {
@@ -138,10 +138,13 @@ export function BottomNav({ adminBadge = 0 }: { adminBadge?: number }) {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={`flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium ${
-                  active ? "text-brand-600 dark:text-brand-400" : "text-zinc-600 dark:text-zinc-400"
+                  active ? "text-brand-700 dark:text-brand-300" : "text-zinc-600 dark:text-zinc-400"
                 }`}
               >
                 <span className="relative">
+                  {active ? (
+                    <span aria-hidden="true" className="absolute -top-2 left-1/2 h-1 w-6 -translate-x-1/2 rounded-full bg-accent-500" />
+                  ) : null}
                   <Icon className="h-6 w-6" />
                   {href === "/settings" && adminBadge ? (
                     <span

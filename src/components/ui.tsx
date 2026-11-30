@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronLeftIcon } from "./Icons";
+import { ChevronLeftIcon, DressFormIcon } from "./Icons";
 
 const statusColors: Record<string, string> = {
   idea: "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
@@ -51,7 +51,8 @@ export function EmptyState({
 }) {
   return (
     <div className="rounded-2xl border-2 border-dashed border-zinc-300 px-6 py-10 text-center dark:border-zinc-700">
-      <h3 className="font-semibold">{title}</h3>
+      <DressFormIcon className="mx-auto mb-2 h-12 w-12 text-zinc-400 dark:text-zinc-500" />
+      <h3 className="font-display text-lg font-semibold">{title}</h3>
       {children ? <div className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{children}</div> : null}
       {action ? <div className="mt-4 flex justify-center">{action}</div> : null}
     </div>

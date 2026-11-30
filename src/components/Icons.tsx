@@ -133,3 +133,23 @@ export const PinIcon = (p: Props) => (
     <circle cx="12" cy="10" r="2.2" />
   </Svg>
 );
+export const HangerIcon = (p: Props) => (
+  <Svg {...p}>
+    <path d="M12 7a2.2 2.2 0 1 0-2.2-2.2" />
+    <path d="M12 7v2.2L3.2 15.6a1.6 1.6 0 0 0 .9 2.9h15.8a1.6 1.6 0 0 0 .9-2.9L12 9.2" />
+  </Svg>
+);
+export const TicketIcon = (p: Props) => (
+  <Svg {...p}>
+    <path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z" />
+    <path d="M14 6v2.5M14 11v2M14 15.5V18" />
+  </Svg>
+);
+/** Dress form for empty states. Larger line illustration, used at ~64px. */
+export const DressFormIcon = (p: Props) => (
+  <Svg {...p}>
+    <path d="M12 2v3" />
+    <path d="M9 5h6c.3 2.2 1.8 3.6 3 5-.6 2.4-1.4 4.4-2.4 6.4H8.4C7.4 14.4 6.6 12.4 6 10c1.2-1.4 2.7-2.8 3-5z" />
+    <path d="M12 16.4V21M8.5 21h7" />
+  </Svg>
+);
