@@ -1,8 +1,11 @@
 import type { Metadata, Viewport } from "next";
+import { Fraunces } from "next/font/google";
 import { KeepFormValues } from "@/components/KeepFormValues";
 import { I18nProvider } from "@/i18n/client";
 import { getI18n } from "@/i18n/server";
 import "./globals.css";
+
+const display = Fraunces({ subsets: ["latin", "latin-ext"], variable: "--font-display", display: "swap" });
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -21,8 +24,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#faf8fc" },
-    { media: "(prefers-color-scheme: dark)", color: "#110e19" },
+    { media: "(prefers-color-scheme: light)", color: "#fbf7ef" },
+    { media: "(prefers-color-scheme: dark)", color: "#14110d" },
   ],
 };
 
@@ -32,7 +35,7 @@ const themeScript = `(function(){try{var t=localStorage.getItem('theme');var d=t
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { locale } = await getI18n();
   return (
-    <html lang={locale} suppressHydrationWarning>
+    <html lang={locale} suppressHydrationWarning className={display.variable}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

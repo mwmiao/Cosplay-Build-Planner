@@ -3,8 +3,8 @@
   "short_name": "Cosplay",
   "start_url": "/projects",
   "display": "standalone",
-  "background_color": "#110e19",
-  "theme_color": "#7a35e0",
+  "background_color": "#14110d",
+  "theme_color": "#38529a",
   "icons": [
     { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" },
     { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },

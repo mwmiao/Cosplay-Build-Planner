@@ -15,8 +15,8 @@
   body {
     @apply bg-zinc-50 text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100;
   }
-  /* Backdrop: soft violet and pink glows over a faint dot grid. A fixed layer
-     (not background-attachment: fixed) so it also stays put on iOS. */
+  /* Backdrop: a cutting-mat grid (fine lines every 24px, stronger every 120px) with a
+     warm vignette. A fixed layer (not background-attachment: fixed) so it also stays put on iOS. */
   body::before {
     content: "";
     position: fixed;
@@ -24,17 +24,19 @@
     z-index: -1;
     pointer-events: none;
     background:
-      radial-gradient(60rem 40rem at 0% 0%, rgb(122 53 224 / 0.13), transparent 60%),
-      radial-gradient(50rem 36rem at 100% 0%, rgb(236 79 139 / 0.1), transparent 60%),
-      radial-gradient(56rem 40rem at 50% 110%, rgb(148 89 239 / 0.08), transparent 60%),
-      radial-gradient(circle at 1px 1px, rgb(66 60 80 / 0.07) 1px, transparent 0) 0 0 / 22px 22px;
+      radial-gradient(70rem 44rem at 0% 0%, rgb(226 105 63 / 0.08), transparent 60%),
+      linear-gradient(to right, rgb(69 62 48 / 0.09) 1px, transparent 1px) 0 0 / 120px 120px,
+      linear-gradient(to bottom, rgb(69 62 48 / 0.09) 1px, transparent 1px) 0 0 / 120px 120px,
+      linear-gradient(to right, rgb(69 62 48 / 0.045) 1px, transparent 1px) 0 0 / 24px 24px,
+      linear-gradient(to bottom, rgb(69 62 48 / 0.045) 1px, transparent 1px) 0 0 / 24px 24px;
   }
   .dark body::before {
     background:
-      radial-gradient(60rem 40rem at 0% 0%, rgb(122 53 224 / 0.22), transparent 60%),
-      radial-gradient(50rem 36rem at 100% 0%, rgb(236 79 139 / 0.12), transparent 60%),
-      radial-gradient(56rem 40rem at 50% 110%, rgb(82 31 153 / 0.25), transparent 60%),
-      radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.045) 1px, transparent 0) 0 0 / 22px 22px;
+      radial-gradient(70rem 44rem at 0% 0%, rgb(226 105 63 / 0.1), transparent 60%),
+      linear-gradient(to right, rgb(251 247 239 / 0.07) 1px, transparent 1px) 0 0 / 120px 120px,
+      linear-gradient(to bottom, rgb(251 247 239 / 0.07) 1px, transparent 1px) 0 0 / 120px 120px,
+      linear-gradient(to right, rgb(251 247 239 / 0.035) 1px, transparent 1px) 0 0 / 24px 24px,
+      linear-gradient(to bottom, rgb(251 247 239 / 0.035) 1px, transparent 1px) 0 0 / 24px 24px;
   }
   :focus-visible {
     @apply outline-none ring-2 ring-brand-500 ring-offset-2 ring-offset-zinc-50 dark:ring-offset-zinc-950;
