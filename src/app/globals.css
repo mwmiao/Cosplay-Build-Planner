@@ -70,16 +70,28 @@
     }
   }
   .card {
-    @apply rounded-2xl border border-zinc-200/80 bg-white/90 p-4 shadow-sm shadow-brand-900/5 backdrop-blur-sm dark:border-zinc-800 dark:bg-zinc-900/85 dark:shadow-black/20;
+    @apply relative rounded-xl border border-zinc-300/80 bg-white/85 p-4 shadow-sm shadow-zinc-900/5 backdrop-blur-sm dark:border-zinc-700/80 dark:bg-zinc-900/85 dark:shadow-black/30;
+  }
+  /* The hem: a dashed line inset from the edge. Purely decorative; never intercepts taps. */
+  .card::after {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border-radius: 0.5rem;
+    border: 1.5px dashed rgb(168 156 130 / 0.55);
+    pointer-events: none;
+  }
+  .dark .card::after {
+    border-color: rgb(168 156 130 / 0.3);
   }
   .btn {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-[background-color,transform,box-shadow] disabled:cursor-not-allowed disabled:opacity-60;
   }
   .btn-primary {
-    @apply btn bg-brand-600 text-white shadow-sm shadow-brand-600/25 hover:bg-brand-700 active:bg-brand-700;
+    @apply btn bg-brand-600 text-white shadow-[0_2px_0_0_theme(colors.brand.900)] hover:bg-brand-700 active:translate-y-px active:shadow-[0_1px_0_0_theme(colors.brand.900)];
   }
   .btn-secondary {
-    @apply btn border border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800;
+    @apply btn border border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800 shadow-[0_2px_0_0_theme(colors.zinc.300)] dark:shadow-[0_2px_0_0_theme(colors.zinc.700)] active:translate-y-px;
   }
   .btn-danger {
     @apply btn border border-red-300 bg-white text-red-700 hover:bg-red-50 dark:border-red-900 dark:bg-zinc-900 dark:text-red-400 dark:hover:bg-red-950;
@@ -91,7 +103,7 @@
     @apply mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300;
   }
   .input {
-    @apply block min-h-11 w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-base text-zinc-900 placeholder:text-zinc-500 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-400;
+    @apply block min-h-11 w-full rounded-lg border border-zinc-400 bg-white px-3 py-2 text-base text-zinc-900 placeholder:text-zinc-500 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-400;
   }
   .input[aria-invalid="true"] {
     @apply border-red-500 focus:ring-red-500/30;
@@ -103,7 +115,7 @@
     @apply mt-1 text-xs text-zinc-600 dark:text-zinc-400;
   }
   .chip {
-    @apply inline-flex min-h-9 shrink-0 items-center rounded-full border px-3 text-sm font-medium transition-colors;
+    @apply inline-flex min-h-9 shrink-0 items-center rounded-md border px-3 text-sm font-medium transition-colors;
   }
   .chip-off {
     @apply chip border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800;
@@ -112,10 +124,22 @@
     @apply chip border-brand-600 bg-brand-600 text-white;
   }
   .page-title {
-    @apply text-2xl font-bold tracking-tight;
+    @apply font-display text-3xl font-semibold tracking-tight;
   }
   .section-title {
-    @apply text-lg font-semibold;
+    @apply font-display text-xl font-semibold;
+  }
+  /* Tape-measure track: cream tape with a ruler tick every 8px along the bottom edge. */
+  .tape {
+    background-color: theme(colors.zinc.200);
+    background-image: repeating-linear-gradient(to right, rgb(69 62 48 / 0.35) 0 1px, transparent 1px 8px);
+    background-size: 100% 40%;
+    background-position: left bottom;
+    background-repeat: no-repeat;
+  }
+  .dark .tape {
+    background-color: theme(colors.zinc.800);
+    background-image: repeating-linear-gradient(to right, rgb(251 247 239 / 0.3) 0 1px, transparent 1px 8px);
   }
   .link {
     @apply font-medium text-brand-700 underline-offset-2 hover:underline dark:text-brand-400;

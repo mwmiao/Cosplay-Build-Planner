@@ -15,7 +15,7 @@ const statusColors: Record<string, string> = {
 export function StatusBadge({ status, label }: { status: string; label: string }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+      className={`inline-flex items-center rounded-md border border-zinc-900/10 dark:border-white/10 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider ${
         statusColors[status] ?? statusColors.idea
       }`}
     >
@@ -33,9 +33,9 @@ export function ProgressBar({ value, label }: { value: number; label: string }) 
       aria-valuenow={pct}
       aria-valuemin={0}
       aria-valuemax={100}
-      className="h-2.5 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800"
+      className="tape h-3 w-full overflow-hidden rounded-sm"
     >
-      <div className="h-full rounded-full bg-brand-500 transition-all" style={{ width: `${pct}%` }} />
+      <div className="h-full rounded-sm bg-accent-500 transition-all" style={{ width: `${pct}%` }} />
     </div>
   );
 }
@@ -73,8 +73,8 @@ export function BackLink({ href, children }: { href: string; children: React.Rea
 export function Stat({ label, value, sub }: { label: string; value: React.ReactNode; sub?: React.ReactNode }) {
   return (
     <div className="card p-3">
-      <div className="text-xs font-medium uppercase tracking-wide text-zinc-600 dark:text-zinc-400">{label}</div>
-      <div className="mt-1 text-xl font-bold tabular-nums">{value}</div>
+      <div className="font-mono text-[11px] font-medium uppercase tracking-widest text-zinc-600 dark:text-zinc-400">{label}</div>
+      <div className="mt-1 font-display text-2xl font-semibold tabular-nums">{value}</div>
       {sub ? <div className="text-xs text-zinc-600 dark:text-zinc-400">{sub}</div> : null}
     </div>
   );
