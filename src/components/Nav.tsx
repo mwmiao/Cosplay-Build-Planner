@@ -49,7 +49,7 @@ export function Sidebar({
       aria-label={t.nav.main}
       className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-1 border-r border-dashed border-zinc-300 bg-zinc-100/80 p-4 backdrop-blur dark:border-zinc-700 dark:bg-zinc-900/80 md:flex"
     >
-      <Link href="/projects" className="mb-6 flex items-center gap-2 px-2 font-display text-xl font-semibold">
+      <Link href="/projects" className="mb-6 flex items-center gap-2 px-2 whitespace-nowrap font-display text-lg font-semibold">
         <img src="/icon.svg" alt="" className="h-8 w-8" />
         {t.app.shortName}
       </Link>

@@ -75,7 +75,7 @@ export function Stat({ label, value, sub }: { label: string; value: React.ReactN
   return (
     <div className="card p-3">
       <div className="font-mono text-[11px] font-medium uppercase tracking-widest text-zinc-600 dark:text-zinc-400">{label}</div>
-      <div className="mt-1 font-display text-2xl font-semibold tabular-nums">{value}</div>
+      <div className="mt-1 font-display text-xl font-semibold leading-tight tabular-nums sm:text-2xl">{value}</div>
       {sub ? <div className="text-xs text-zinc-600 dark:text-zinc-400">{sub}</div> : null}
     </div>
   );
