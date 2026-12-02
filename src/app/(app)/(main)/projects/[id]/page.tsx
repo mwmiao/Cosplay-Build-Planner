@@ -474,8 +474,10 @@ export default async function ProjectPage({
                               );
                             })()}
                           </div>
+                          <span className="mt-1.5 flex">
+                            <PartRail status={part.status} />
+                          </span>
                         </Link>
-                        <PartRail status={part.status} />
                         {part.url ? (
                           <a
                             href={part.url}
