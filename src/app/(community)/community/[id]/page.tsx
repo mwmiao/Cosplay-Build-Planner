@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { cache } from "react";
 import { SubmitButton } from "@/components/FormBits";
+import { HeartIcon } from "@/components/Icons";
 import { PublicProject } from "@/components/PublicProject";
 import { BackLink } from "@/components/ui";
 import { getI18n } from "@/i18n/server";
@@ -31,7 +32,7 @@ export default async function CommunityProjectPage({ params }: { params: Promise
     return (
       <>
         <BackLink href="/community">{C.back}</BackLink>
-        <div className="rounded-2xl border-2 border-dashed border-zinc-300 px-6 py-10 text-center dark:border-zinc-700">
+        <div className="rounded-sm border-2 border-zinc-300 px-6 py-10 text-center dark:border-zinc-700">
           <h1 className="font-semibold">{C.notFoundTitle}</h1>
           <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{C.notFoundText}</p>
         </div>
@@ -97,7 +98,7 @@ export default async function CommunityProjectPage({ params }: { params: Promise
         {canEngage && !own ? (
           <form action={toggleReaction.bind(null, project.id)}>
             <SubmitButton className={reacted ? "btn-primary" : "btn-secondary"} pendingText="…" aria-pressed={!!reacted}>
-              ♥ {C.react}
+              <HeartIcon className="h-4 w-4" /> {C.react}
             </SubmitButton>
           </form>
         ) : null}
@@ -109,8 +110,8 @@ export default async function CommunityProjectPage({ params }: { params: Promise
           </form>
         ) : null}
         {reactions ? (
-          <span className="text-sm text-zinc-600 dark:text-zinc-400" data-testid="reaction-count">
-            ♥ {C.reactionCount(reactions)}
+          <span className="inline-flex items-center gap-1 text-sm text-zinc-600 dark:text-zinc-400" data-testid="reaction-count">
+            <HeartIcon className="h-4 w-4" /> {C.reactionCount(reactions)}
           </span>
         ) : null}
       </div>

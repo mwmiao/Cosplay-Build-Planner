@@ -214,7 +214,7 @@ export default async function ProjectPage({
           <ul className="space-y-1 text-sm">
             {guide.map((g) => (
               <li key={g.href} className="flex items-center gap-2">
-                <span aria-hidden="true">{g.done ? "✓" : "○"}</span>
+                <span aria-hidden="true">{g.done ? <CheckIcon className="h-4 w-4" /> : <span className="block h-4 w-4 border border-zinc-500" />}</span>
                 {g.done ? (
                   <span className="text-zinc-600 line-through dark:text-zinc-400">{g.label}</span>
                 ) : (

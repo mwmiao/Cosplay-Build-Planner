@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ConfirmButton, PendingButton } from "@/components/FormBits";
-import { CheckIcon, DownloadIcon, LinkIcon } from "@/components/Icons";
+import { CheckIcon, DownloadIcon, LinkIcon, XIcon } from "@/components/Icons";
 import { EmptyState } from "@/components/ui";
 import { getI18n } from "@/i18n/server";
 import { requireUser } from "@/lib/auth";
@@ -110,7 +110,7 @@ export default async function ShoppingPage({
         <div className="space-y-6">
           {groups.map(([name, list]) => (
             <section key={name} aria-label={name}>
-              <h2 className="mb-2 flex items-baseline justify-between text-sm font-semibold uppercase tracking-wide text-zinc-600 dark:text-zinc-400">
+              <h2 className="group-head">
                 <span>{name}</span>
                 <span className="tabular-nums normal-case">
                   {(() => {
@@ -122,18 +122,18 @@ export default async function ShoppingPage({
                   })()}
                 </span>
               </h2>
-              <ul className="space-y-2">
+              <ul className="sheet">
                 {list.map((item) => (
-                  <li key={item.id} className="card flex items-center gap-3 p-3" data-testid="shopping-item">
+                  <li key={item.id} className="sheet-row" data-testid="shopping-item">
                     <form action={togglePurchased.bind(null, item.id)}>
                       <PendingButton
                         role="checkbox"
                         aria-checked={item.purchased}
                         aria-label={S.purchased(item.name)}
-                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 transition-colors disabled:opacity-60 ${
+                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-sm border-2 transition-colors disabled:opacity-60 ${
                           item.purchased
                             ? "border-green-600 bg-green-600 text-white"
-                            : "border-zinc-300 text-transparent hover:border-green-600 hover:text-green-600 dark:border-zinc-600"
+                            : "border-zinc-900 text-transparent hover:border-green-600 hover:text-green-600 dark:border-zinc-300"
                         }`}
                       >
                         <CheckIcon className="h-5 w-5" />
@@ -177,7 +177,7 @@ export default async function ShoppingPage({
                           className="btn-ghost h-11 w-11 shrink-0 px-0 text-zinc-600 dark:text-zinc-400"
                           aria-label={S.remove(item.name)}
                         >
-                          ✕
+                          <XIcon className="h-5 w-5" />
                         </ConfirmButton>
                       </form>
                     ) : null}

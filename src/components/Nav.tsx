@@ -47,7 +47,7 @@ export function Sidebar({
   return (
     <nav
       aria-label={t.nav.main}
-      className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-1 border-r border-dashed border-zinc-300 bg-zinc-100/80 p-4 backdrop-blur dark:border-zinc-700 dark:bg-zinc-900/80 md:flex"
+      className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-1 border-r border-zinc-300 bg-zinc-100 p-4 dark:border-zinc-700 dark:bg-zinc-900 md:flex"
     >
       <Link href="/projects" className="mb-6 flex items-center gap-2 px-2 whitespace-nowrap font-display text-lg font-semibold">
         <img src="/icon.svg" alt="" className="h-8 w-8" />
@@ -60,9 +60,9 @@ export function Sidebar({
             key={href}
             href={href}
             aria-current={active ? "page" : undefined}
-            className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium ${
+            className={`flex min-h-11 items-center gap-3 rounded-sm px-3 text-sm font-medium ${
               active
-                ? "bg-brand-600 text-white shadow-[0_2px_0_0_theme(colors.brand.900)] dark:bg-brand-400 dark:text-zinc-950 dark:shadow-none"
+                ? "bg-zinc-900 text-zinc-50 dark:bg-zinc-100 dark:text-zinc-900"
                 : "text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
             }`}
           >
@@ -76,7 +76,7 @@ export function Sidebar({
           <Link
             href="/admin"
             aria-current={pathname.startsWith("/admin") ? "page" : undefined}
-            className="mb-1 flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-red-700 hover:bg-zinc-100 dark:text-red-400 dark:hover:bg-zinc-800"
+            className="mb-1 flex min-h-11 items-center gap-3 rounded-sm px-3 text-sm font-medium text-red-700 hover:bg-zinc-100 dark:text-red-400 dark:hover:bg-zinc-800"
           >
             {t.admin.title}
             {adminBadge ? (
@@ -93,7 +93,7 @@ export function Sidebar({
         <Link
           href="/account"
           aria-current={pathname.startsWith("/account") ? "page" : undefined}
-          className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800"
+          className="flex min-h-11 items-center gap-3 rounded-sm px-3 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800"
         >
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-100 font-bold text-brand-700 dark:bg-brand-900/40 dark:text-brand-200">
             {userName.slice(0, 1).toUpperCase()}
@@ -127,7 +127,7 @@ export function BottomNav({ adminBadge = 0 }: { adminBadge?: number }) {
   return (
     <nav
       aria-label={t.nav.main}
-      className="bottom-safe fixed inset-x-0 bottom-0 z-30 border-t border-dashed border-zinc-300 bg-zinc-100/95 backdrop-blur dark:border-zinc-700 dark:bg-zinc-900/95 md:hidden"
+      className="bottom-safe fixed inset-x-0 bottom-0 z-30 border-t border-zinc-300 bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 md:hidden"
     >
       <ul className="mx-auto grid max-w-md grid-cols-5">
         {items.map(({ href, label, Icon, match }) => {
