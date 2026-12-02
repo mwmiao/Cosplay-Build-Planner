@@ -110,3 +110,22 @@ test("guest banner is a slim strip", async ({ page }) => {
   await expect(banner).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
+
+test("projects header fits narrow phones", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  // Sorts after "Suspendee", see above.
+  await register(page, newUser("Tailor"));
+  for (const path of ["/projects", "/projects?view=archived"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(320);
+  }
+
+  // At ordinary phone widths the heading and the buttons stay on one row.
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/projects");
+  const heading = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
+  const button = (await page.locator("main header").getByRole("link", { name: "New project" }).boundingBox())!;
+  expect(button.y).toBeLessThan(heading.y + heading.height);
+  expect(heading.y).toBeLessThan(button.y + button.height);
+});
