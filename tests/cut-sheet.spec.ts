@@ -45,3 +45,35 @@ test("project page puts the build parts first, grouped by what to do next", asyn
   await page.setViewportSize({ width: 320, height: 700 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
+
+test("project summary with a budget stays short enough to show the parts", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  // Sorts after "Suspendee", see above.
+  await register(page, newUser("Tailor"));
+  await page.goto("/projects/new");
+  await page.getByLabel("Character name").fill("Short summary");
+  await page.getByText("More details (optional)").click();
+  await page.getByLabel("Budget").fill("200");
+  await page.getByRole("button", { name: "Create project" }).click();
+  await expect(page.getByRole("heading", { name: "Short summary", level: 1 })).toBeVisible();
+  const projectId = new URL(page.url()).pathname.split("/")[2]!;
+  await addPart(page, projectId, "Chest armour");
+
+  const guide = page.getByTestId("project-guide");
+  if (await guide.count()) {
+    await guide.getByRole("button", { name: "Skip this" }).click();
+    await expect(guide).toHaveCount(0);
+  }
+  await page.evaluate(() => window.scrollTo(0, 0));
+
+  const summary = page.getByRole("group", { name: "Summary" });
+  for (const label of ["Paid", "Planned", "Budget left", "Under budget", "Start", "Parts done"]) {
+    await expect(summary).toContainText(label);
+  }
+  const row = await page.locator("#parts .sheet-row").first().boundingBox();
+  expect(row!.y).toBeLessThan(660);
+
+  // Nothing overflows on the narrowest phones.
+  await page.setViewportSize({ width: 320, height: 700 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});

@@ -42,13 +42,13 @@ function filterHref(projectId: string, current: Search, change: Search) {
   return `/projects/${projectId}${s ? `?${s}` : ""}#parts`;
 }
 
-/** One label/value line of the money summary. */
-function SummaryRow({ label, value, sub }: { label: string; value: React.ReactNode; sub: string }) {
+/** One figure of the money summary. */
+function SummaryCell({ label, value, sub }: { label: string; value: React.ReactNode; sub: string }) {
   return (
-    <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 border-t border-zinc-300 py-1.5 first:border-t-0 dark:border-zinc-700">
-      <dt className="text-sm font-semibold">{label}</dt>
-      <dd className="col-start-2 row-span-2 row-start-1 font-display text-2xl font-bold tabular-nums">{value}</dd>
-      <dd className="col-start-1 text-xs text-zinc-600 dark:text-zinc-400">{sub}</dd>
+    <div className="min-w-0 border-t border-zinc-300 px-4 py-1.5 even:border-l [&:nth-child(-n+2)]:border-t-0 dark:border-zinc-700">
+      <dt className="text-xs font-semibold">{label}</dt>
+      <dd className="break-words font-display text-2xl font-bold leading-tight tabular-nums">{value}</dd>
+      <dd className="text-xs leading-snug text-zinc-600 dark:text-zinc-400">{sub}</dd>
     </div>
   );
 }
@@ -242,29 +242,29 @@ export default async function ProjectPage({
           {P.budgetIn(base)}
         </h2>
         <div role="group" aria-label={P.summary} className="-mx-4 border-b border-zinc-900 dark:border-zinc-200 md:mx-0">
-          <div className="bg-accent-500 px-4 py-3 text-zinc-950">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 bg-accent-500 px-4 py-2 text-zinc-950">
             <p className={`font-display text-3xl font-bold uppercase leading-none ${days !== null && days < 14 && days >= 0 ? "underline decoration-2" : ""}`}>
               {daysLabel(days, t)}
             </p>
-            <p className="mt-1 text-sm">
+            <p className="text-sm">
               {P.deadline} · {f.date(project.deadline)}
             </p>
           </div>
-          <dl className="px-4">
-            <SummaryRow label={P.paid} value={f.money(stats.paid, base)} sub={P.payments(stats.paidCount)} />
-            <SummaryRow
+          <dl className="grid grid-cols-2">
+            <SummaryCell label={P.paid} value={f.money(stats.paid, base)} sub={P.payments(stats.paidCount)} />
+            <SummaryCell
               label={P.planned}
               value={`${stats.plannedConverted ? "≈ " : ""}${f.money(stats.planned, base)}`}
               sub={stats.plannedConverted ? P.stillToPayRates : P.stillToPay}
             />
             {stats.budget === null ? null : (
               <>
-                <SummaryRow
+                <SummaryCell
                   label={P.budgetLeft}
                   value={stats.remaining === null ? "—" : f.money(stats.remaining, base)}
                   sub={P.budgetMinusPaid(f.money(stats.budget, base))}
                 />
-                <SummaryRow
+                <SummaryCell
                   label={over ? P.overBudget : P.underBudget}
                   value={
                     stats.overUnder === null ? (
@@ -291,25 +291,21 @@ export default async function ProjectPage({
               <span className="link font-semibold">{P.setBudget}</span>
             </Link>
           ) : null}
-          <dl className="grid grid-cols-2 gap-3 border-t border-zinc-300 px-4 py-2 dark:border-zinc-700">
-            <div>
-              <dt className="text-xs text-zinc-600 dark:text-zinc-400">{P.startDate}</dt>
+          <dl className="space-y-0.5 border-t border-zinc-300 px-4 py-1.5 text-xs dark:border-zinc-700">
+            <div className="flex flex-wrap items-baseline gap-x-2">
+              <dt className="text-zinc-600 dark:text-zinc-400">{P.startDate}</dt>
               <dd className="text-sm font-semibold tabular-nums">{project.startDate ? f.date(project.startDate) : P.noStart}</dd>
-              <dd className="text-xs text-zinc-600 dark:text-zinc-400">
+              <dd className="text-zinc-600 dark:text-zinc-400">
                 {startDays === null ? P.startHint : startDays > 0 ? P.startsIn(startDays) : startDays === 0 ? P.startsToday : P.startedAgo(-startDays)}
               </dd>
             </div>
-            <div>
-              <dt className="text-xs text-zinc-600 dark:text-zinc-400">{P.partsDone}</dt>
+            <div className="flex flex-wrap items-baseline gap-x-2">
+              <dt className="text-zinc-600 dark:text-zinc-400">{P.partsDone}</dt>
               <dd className="text-sm font-semibold tabular-nums">{`${stats.done} / ${stats.count}`}</dd>
-              <dd className="text-xs text-zinc-600 dark:text-zinc-400">{P.percentComplete(stats.completion)}</dd>
+              <dd className="text-zinc-600 dark:text-zinc-400">{P.percentComplete(stats.completion)}</dd>
             </div>
           </dl>
         </div>
-        <p className="hint mt-2">
-          {P.totalsNote(base)}
-          {stats.plannedConverted && ctx.rates.rateDate ? P.plannedRatesNote(ctx.rates.rateDate) : ""}
-        </p>
         {stats.missingRates.length ? (
           <p role="alert" className="mt-1 text-sm text-amber-700 dark:text-amber-400">
             {P.missingRates(stats.missingRates.join(", "))}
@@ -497,6 +493,10 @@ export default async function ProjectPage({
             ))}
           </div>
         )}
+        <p className="hint mt-3">
+          {P.totalsNote(base)}
+          {stats.plannedConverted && ctx.rates.rateDate ? P.plannedRatesNote(ctx.rates.rateDate) : ""}
+        </p>
       </section>
 
       {allParts.length > 0 ? guideCard : null}
