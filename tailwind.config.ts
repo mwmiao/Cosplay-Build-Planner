@@ -8,45 +8,45 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Tailor's-ink indigo.
+        // Ultramarine: actions, links, progress.
         brand: {
-          50: "#f1f4fb",
-          100: "#e1e8f6",
-          200: "#c3d0ec",
-          300: "#9bb0de",
-          400: "#6f88cb",
-          500: "#4a67b3",
-          600: "#38529a",
-          700: "#2d4180",
-          800: "#263668",
-          900: "#1f2b52",
-          950: "#131b36",
+          50: "#eef0fd",
+          100: "#dde1fb",
+          200: "#bcc3f6",
+          300: "#97a1f0",
+          400: "#7682ea",
+          500: "#4b59e0",
+          600: "#2435d6",
+          700: "#1c2ab0",
+          800: "#18238c",
+          900: "#141c6b",
+          950: "#0d1246",
         },
-        // Thread coral.
+        // Highlighter: background behind ink text only.
         accent: {
-          100: "#fde8df",
-          300: "#f6ab8e",
-          500: "#e2693f",
-          700: "#a84420",
+          100: "#f3fac9",
+          300: "#e4f580",
+          500: "#d9f24b",
+          700: "#55630a",
         },
-        // Warm paper-and-ink neutrals replacing Tailwind's zinc, so every
-        // `zinc-*` class (text, borders, cards, dark mode) follows the theme.
+        // Cool drafting-paper neutrals replacing Tailwind's zinc.
         zinc: {
-          50: "#fbf7ef",
-          100: "#f4eee1",
-          200: "#e8dfcd",
-          300: "#d6caae",
-          400: "#a89c82",
-          500: "#7a6f58",
-          600: "#5c5340",
-          700: "#453e30",
-          800: "#2f2a21",
-          900: "#1f1b15",
-          950: "#14110d",
+          50: "#eef0ec",
+          100: "#e4e7e1",
+          200: "#d3d7d0",
+          300: "#b9bdb6",
+          400: "#969c94",
+          500: "#60665f",
+          600: "#50554f",
+          700: "#3a3e39",
+          800: "#262926",
+          900: "#1a1c1b",
+          950: "#111312",
         },
       },
       fontFamily: {
-        display: ["var(--font-display)", "Georgia", "Cambria", "serif"],
+        sans: ["var(--font-body)", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+        display: ["var(--font-display)", "Arial Narrow", "system-ui", "sans-serif"],
       },
     },
   },

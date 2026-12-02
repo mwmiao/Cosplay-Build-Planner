@@ -35,7 +35,7 @@ export function ProgressBar({ value, label }: { value: number; label: string }) 
       aria-valuemax={100}
       className="tape h-3 w-full overflow-hidden rounded-sm"
     >
-      <div className="h-full rounded-sm bg-accent-500 transition-all" style={{ width: `${pct}%` }} />
+      <div className="h-full rounded-sm bg-brand-600 dark:bg-brand-400 transition-all" style={{ width: `${pct}%` }} />
     </div>
   );
 }

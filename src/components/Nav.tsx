@@ -143,7 +143,7 @@ export function BottomNav({ adminBadge = 0 }: { adminBadge?: number }) {
               >
                 <span className="relative">
                   {active ? (
-                    <span aria-hidden="true" className="absolute -top-2 left-1/2 h-1 w-6 -translate-x-1/2 rounded-full bg-accent-500" />
+                    <span aria-hidden="true" className="absolute -top-2 left-1/2 h-1 w-6 -translate-x-1/2 rounded-full bg-brand-600 dark:bg-brand-400" />
                   ) : null}
                   <Icon className="h-6 w-6" />
                   {href === "/settings" && adminBadge ? (
