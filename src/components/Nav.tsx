@@ -105,11 +105,11 @@ export function Sidebar({
         </Link>
         <form action={signOut}>
           {isGuest ? (
-            <ConfirmButton className="btn-ghost mt-1 w-full justify-start" message={t.guest.leaveConfirm}>
+            <ConfirmButton className="btn-ghost mt-1 w-full justify-start hover:bg-zinc-200" message={t.guest.leaveConfirm}>
               {t.guest.leave}
             </ConfirmButton>
           ) : (
-            <button type="submit" className="btn-ghost mt-1 w-full justify-start">
+            <button type="submit" className="btn-ghost mt-1 w-full justify-start hover:bg-zinc-200">
               {t.auth.logout}
             </button>
           )}
