@@ -415,7 +415,7 @@ export default async function ProjectPage({
                     <div className="flex flex-wrap items-center gap-2">
                       <span className={`font-medium ${done ? "text-zinc-500 line-through dark:text-zinc-400" : ""}`}>
                         {part.name}
-                        {part.quantity > 1 ? <span className="text-zinc-600"> ×{part.quantity}</span> : null}
+                        {part.quantity > 1 ? <span className="text-zinc-600 dark:text-zinc-400"> ×{part.quantity}</span> : null}
                       </span>
                       <StatusBadge status={part.status} label={statusLabel(part.status, t)} />
                     </div>
@@ -494,7 +494,7 @@ export default async function ProjectPage({
 
       <section id="progress" aria-labelledby="progress-title" className="mb-8 scroll-mt-4">
         <h2 id="progress-title" className="section-title mb-1">
-          {P.progress} {progress.length ? <span className="text-sm font-normal text-zinc-600">({progress.length})</span> : null}
+          {P.progress} {progress.length ? <span className="text-sm font-normal text-zinc-600 dark:text-zinc-400">({progress.length})</span> : null}
         </h2>
         <p className="hint mb-3">{P.progressHint}</p>
         {progress.length ? (

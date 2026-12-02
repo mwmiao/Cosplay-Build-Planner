@@ -142,7 +142,7 @@ export default async function ShoppingPage({
                     <div className="min-w-0 flex-1">
                       <div className={`font-medium ${item.purchased ? "text-zinc-500 line-through dark:text-zinc-400" : ""}`}>
                         {item.name}
-                        {item.quantity > 1 ? <span className="text-zinc-600"> ×{item.quantity}</span> : null}
+                        {item.quantity > 1 ? <span className="text-zinc-600 dark:text-zinc-400"> ×{item.quantity}</span> : null}
                       </div>
                       <div className="flex flex-wrap gap-x-3 text-xs text-zinc-600 dark:text-zinc-400">
                         {item.project ? (

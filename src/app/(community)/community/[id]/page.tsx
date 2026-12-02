@@ -33,7 +33,7 @@ export default async function CommunityProjectPage({ params }: { params: Promise
         <BackLink href="/community">{C.back}</BackLink>
         <div className="rounded-2xl border-2 border-dashed border-zinc-300 px-6 py-10 text-center dark:border-zinc-700">
           <h1 className="font-semibold">{C.notFoundTitle}</h1>
-          <p className="mt-1 text-sm text-zinc-600">{C.notFoundText}</p>
+          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{C.notFoundText}</p>
         </div>
       </>
     );

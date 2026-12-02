@@ -61,7 +61,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
         </button>
       </form>
       {users.length === 0 ? (
-        <p className="text-sm text-zinc-600">{A.usersNone}</p>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">{A.usersNone}</p>
       ) : (
         <ul className="space-y-2">
           {users.map((u) => {

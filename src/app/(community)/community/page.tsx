@@ -194,7 +194,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
               ) : (
                 <span />
               )}
-              <span className="text-sm text-zinc-600">{C.pageOf(page, result.pages)}</span>
+              <span className="text-sm text-zinc-600 dark:text-zinc-400">{C.pageOf(page, result.pages)}</span>
               {page < result.pages ? (
                 <Link href={href({ page: page + 1 })} className="btn-secondary" rel="next">
                   {C.next}

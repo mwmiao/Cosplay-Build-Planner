@@ -76,10 +76,10 @@ export default async function EventQueuePage() {
 
       <section aria-labelledby="pending-title" className="mb-8">
         <h2 id="pending-title" className="section-title mb-2">
-          {S.pendingTitle} {posts.length + otherPending.length ? <span className="text-sm font-normal text-zinc-600">({posts.length + otherPending.length})</span> : null}
+          {S.pendingTitle} {posts.length + otherPending.length ? <span className="text-sm font-normal text-zinc-600 dark:text-zinc-400">({posts.length + otherPending.length})</span> : null}
         </h2>
         {posts.length + otherPending.length === 0 ? (
-          <p className="card text-sm text-zinc-600">{E.queueEmpty}</p>
+          <p className="card text-sm text-zinc-600 dark:text-zinc-400">{E.queueEmpty}</p>
         ) : null}
 
         {posts.length ? (
@@ -251,7 +251,7 @@ export default async function EventQueuePage() {
                     <div key={field} className="contents">
                       <dt className="font-medium">{fieldLabel(field)}</dt>
                       <dd className="break-words">
-                        <span className="text-zinc-600 line-through">{String(before ?? "—")}</span> → <span>{String(after ?? "—")}</span>
+                        <span className="text-zinc-600 dark:text-zinc-400 line-through">{String(before ?? "—")}</span> → <span>{String(after ?? "—")}</span>
                       </dd>
                     </div>
                   ))}
@@ -304,7 +304,7 @@ export default async function EventQueuePage() {
                     <div key={field} className="contents">
                       <dt className="font-medium">{fieldLabel(field)}</dt>
                       <dd className="break-words">
-                        <span className="text-zinc-600 line-through">{String(before ?? "—")}</span> → <span>{String(after ?? "—")}</span>
+                        <span className="text-zinc-600 dark:text-zinc-400 line-through">{String(before ?? "—")}</span> → <span>{String(after ?? "—")}</span>
                       </dd>
                     </div>
                   ))}
@@ -359,7 +359,7 @@ export default async function EventQueuePage() {
             </ul>
           </>
         ) : (
-          <p className="text-sm text-zinc-600">{E.neverChecked}</p>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">{E.neverChecked}</p>
         )}
         <form action={runEventSync}>
           <SubmitButton className="btn-secondary" pendingText={E.checking}>
