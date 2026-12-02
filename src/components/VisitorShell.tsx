@@ -13,13 +13,13 @@ export async function VisitorShell({ loginHref, children }: { loginHref: string;
             <span className="hidden font-display font-semibold md:inline">{t.app.shortName}</span>
           </Link>
           <nav className="flex min-w-0 flex-wrap items-center justify-end gap-x-0.5" aria-label={t.app.shortName}>
-            <Link href="/projects" className="btn-ghost min-h-9 px-2 sm:px-3">
+            <Link href="/projects" className="btn-ghost min-h-9 px-2 hover:bg-zinc-200 sm:px-3">
               {t.nav.projects}
             </Link>
-            <Link href="/community" className="btn-ghost min-h-9 px-2 sm:px-3">
+            <Link href="/community" className="btn-ghost min-h-9 px-2 hover:bg-zinc-200 sm:px-3">
               {t.nav.community}
             </Link>
-            <Link href="/events" className="btn-ghost min-h-9 px-2 sm:px-3">
+            <Link href="/events" className="btn-ghost min-h-9 px-2 hover:bg-zinc-200 sm:px-3">
               {t.nav.events}
             </Link>
             <Link href={loginHref} className="btn-secondary min-h-9 px-3">

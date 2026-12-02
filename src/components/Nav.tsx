@@ -63,7 +63,7 @@ export function Sidebar({
             className={`flex min-h-11 items-center gap-3 rounded-sm px-3 text-sm font-medium ${
               active
                 ? "bg-zinc-900 text-zinc-50 dark:bg-zinc-100 dark:text-zinc-900"
-                : "text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                : "text-zinc-700 hover:bg-zinc-200 dark:text-zinc-300 dark:hover:bg-zinc-800"
             }`}
           >
             <Icon className="h-5 w-5" />
@@ -76,7 +76,7 @@ export function Sidebar({
           <Link
             href="/admin"
             aria-current={pathname.startsWith("/admin") ? "page" : undefined}
-            className="mb-1 flex min-h-11 items-center gap-3 rounded-sm px-3 text-sm font-medium text-red-700 hover:bg-zinc-100 dark:text-red-400 dark:hover:bg-zinc-800"
+            className="mb-1 flex min-h-11 items-center gap-3 rounded-sm px-3 text-sm font-medium text-red-700 hover:bg-zinc-200 dark:text-red-400 dark:hover:bg-zinc-800"
           >
             {t.admin.title}
             {adminBadge ? (
@@ -93,7 +93,7 @@ export function Sidebar({
         <Link
           href="/account"
           aria-current={pathname.startsWith("/account") ? "page" : undefined}
-          className="flex min-h-11 items-center gap-3 rounded-sm px-3 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-800"
+          className="flex min-h-11 items-center gap-3 rounded-sm px-3 text-sm hover:bg-zinc-200 dark:hover:bg-zinc-800"
         >
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-100 font-bold text-brand-700 dark:bg-brand-900/40 dark:text-brand-200">
             {userName.slice(0, 1).toUpperCase()}
