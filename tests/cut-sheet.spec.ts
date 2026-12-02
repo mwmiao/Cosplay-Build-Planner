@@ -77,3 +77,36 @@ test("project summary with a budget stays short enough to show the parts", async
   await page.setViewportSize({ width: 320, height: 700 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
+
+test("event filters start folded away and arrive open on a filtered address", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  // Sorts after "Suspendee", see above.
+  await register(page, newUser("Tailor"));
+  await page.goto("/events");
+  const byType = page.getByRole("group", { name: "Filter by type" });
+  const filters = page.getByText("Filters", { exact: true });
+  await expect(filters).toBeVisible();
+  await expect(byType).toBeHidden();
+  await filters.click();
+  await expect(byType).toBeVisible();
+
+  await page.goto("/events?type=gaming");
+  await expect(byType).toBeVisible();
+});
+
+test("guest banner is a slim strip", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.context().setExtraHTTPHeaders({ "x-forwarded-for": `10.78.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}` });
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Try without an account" }).click();
+  await expect(page).toHaveURL(/\/projects\?welcome=guest/, { timeout: 30_000 });
+  const banner = page.getByTestId("guest-banner");
+  await expect(banner).toBeVisible();
+  expect((await banner.boundingBox())!.height).toBeLessThan(70);
+
+  // Nothing overflows on the narrowest phones.
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/events");
+  await expect(banner).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});

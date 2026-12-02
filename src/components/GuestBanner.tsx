@@ -9,18 +9,18 @@ export function GuestBanner({ expiresAt, t }: { expiresAt: Date; t: Dict }) {
     <div
       role="status"
       data-testid="guest-banner"
-      className={`mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl px-4 py-3 text-sm ${
+      className={`mb-3 flex flex-wrap items-center justify-between gap-x-3 border-y py-1 text-xs ${
         days <= 5
-          ? "bg-amber-50 text-amber-900 dark:bg-amber-950 dark:text-amber-200"
-          : "bg-brand-50 text-brand-900 dark:bg-brand-900/40 dark:text-brand-100"
+          ? "border-amber-500 text-amber-900 dark:border-amber-600 dark:text-amber-200"
+          : "border-zinc-300 text-zinc-600 dark:border-zinc-700 dark:text-zinc-400"
       }`}
     >
-      <span>{G.banner(days)}</span>
-      <span className="flex gap-2">
-        <Link href="/register" className="btn-primary min-h-9">
+      <span className="min-w-[10rem] flex-1">{G.banner(days)}</span>
+      <span className="flex gap-3">
+        <Link href="/register" className="link inline-flex min-h-11 items-center">
           {G.createAccount}
         </Link>
-        <Link href="/login" className="btn-ghost min-h-9">
+        <Link href="/login" className="link inline-flex min-h-11 items-center">
           {G.logIn}
         </Link>
       </span>
