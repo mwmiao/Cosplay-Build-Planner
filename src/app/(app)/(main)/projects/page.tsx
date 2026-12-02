@@ -98,7 +98,7 @@ export default async function ProjectsPage({
 
   return (
     <>
-      <header className="mb-4 flex items-center justify-between gap-3">
+      <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h1 className="page-title">{archived ? t.projects.archivedTitle : t.projects.title}</h1>
         <div className="flex gap-2">
           {/* Labelled on phones too (an icon alone was unclear); "New project" shortens to fit. */}

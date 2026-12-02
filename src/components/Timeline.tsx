@@ -43,12 +43,12 @@ export function Timeline({
   }));
   return (
     <LightboxGroup images={lightbox}>
-      <ol className="relative space-y-6 border-l-2 border-dashed border-brand-300 pl-5 dark:border-brand-700" data-testid="timeline">
+      <ol className="relative space-y-6 border-l-2 border-brand-300 pl-5 dark:border-brand-700" data-testid="timeline">
         {days.map((d) => (
           <li key={d.day} className="relative">
             <span
               aria-hidden="true"
-              className="absolute -left-[29px] top-1 h-4 w-4 rounded-full border-2 border-zinc-50 bg-accent-500 shadow-sm dark:border-zinc-950"
+              className="absolute -left-[29px] top-1 h-4 w-4 rounded-none border-2 border-zinc-50 bg-brand-600 dark:bg-brand-400 dark:border-zinc-950"
             />
             <h3 className="mb-2 font-display text-base font-semibold text-zinc-600 dark:text-zinc-300">
               <time dateTime={d.day}>{f.date(new Date(`${d.day}T00:00:00.000Z`))}</time>

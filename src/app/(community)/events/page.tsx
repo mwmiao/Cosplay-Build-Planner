@@ -125,41 +125,48 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
           {E.past}
         </Link>
       </div>
-      {cities.length > 1 ? (
-        <div className="chip-row mb-4" role="group" aria-label={E.filterCity}>
-          <Link href={href({ city: null, month: null })} className={!city ? "chip-on" : "chip-off"}>
-            {E.allCities}
-          </Link>
-          {cities.map((c) => (
-            <Link key={c} href={href({ city: c, month: null })} className={city === c ? "chip-on" : "chip-off"}>
-              {c}
-            </Link>
-          ))}
-        </div>
-      ) : null}
-      {types.length > 1 ? (
-        <div className="chip-row mb-4" role="group" aria-label={E.filterType}>
-          <Link href={href({ type: null })} className={!type ? "chip-on" : "chip-off"}>
-            {E.allTypes}
-          </Link>
-          {types.map((v) => (
-            <Link key={v} href={href({ type: v })} className={type === v ? "chip-on" : "chip-off"}>
-              {(E.types as Record<string, string>)[v] ?? v}
-            </Link>
-          ))}
-        </div>
-      ) : null}
-      {months.length > 1 ? (
-        <div className="chip-row mb-4" role="group" aria-label={E.filterMonth}>
-          <Link href={href({ month: null })} className={!month ? "chip-on" : "chip-off"}>
-            {E.allMonths}
-          </Link>
-          {months.map((m) => (
-            <Link key={m} href={href({ month: m })} className={month === m ? "chip-on" : "chip-off"}>
-              {new Date(`${m}-01T00:00:00.000Z`).toLocaleDateString(t.intl, { timeZone: "UTC", month: "short", year: "numeric" })}
-            </Link>
-          ))}
-        </div>
+      {cities.length > 1 || types.length > 1 || months.length > 1 ? (
+        <details className="mb-4 border-b border-zinc-300 dark:border-zinc-700" open={!!(city || type || month)}>
+          <summary className="expander">{t.common.filters}</summary>
+          <div className="space-y-2 pb-3">
+            {cities.length > 1 ? (
+              <div className="chip-row" role="group" aria-label={E.filterCity}>
+                <Link href={href({ city: null, month: null })} className={!city ? "chip-on" : "chip-off"}>
+                  {E.allCities}
+                </Link>
+                {cities.map((c) => (
+                  <Link key={c} href={href({ city: c, month: null })} className={city === c ? "chip-on" : "chip-off"}>
+                    {c}
+                  </Link>
+                ))}
+              </div>
+            ) : null}
+            {types.length > 1 ? (
+              <div className="chip-row" role="group" aria-label={E.filterType}>
+                <Link href={href({ type: null })} className={!type ? "chip-on" : "chip-off"}>
+                  {E.allTypes}
+                </Link>
+                {types.map((v) => (
+                  <Link key={v} href={href({ type: v })} className={type === v ? "chip-on" : "chip-off"}>
+                    {(E.types as Record<string, string>)[v] ?? v}
+                  </Link>
+                ))}
+              </div>
+            ) : null}
+            {months.length > 1 ? (
+              <div className="chip-row" role="group" aria-label={E.filterMonth}>
+                <Link href={href({ month: null })} className={!month ? "chip-on" : "chip-off"}>
+                  {E.allMonths}
+                </Link>
+                {months.map((m) => (
+                  <Link key={m} href={href({ month: m })} className={month === m ? "chip-on" : "chip-off"}>
+                    {new Date(`${m}-01T00:00:00.000Z`).toLocaleDateString(t.intl, { timeZone: "UTC", month: "short", year: "numeric" })}
+                  </Link>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        </details>
       ) : null}
 
       {events.length === 0 ? (
@@ -169,18 +176,18 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
           {groups.map((g) => (
             <section key={g.title} aria-label={g.title}>
               <h2 className="section-title mb-2 capitalize">{g.title}</h2>
-              <ul className="space-y-2">
+              <ul className="sheet">
                 {g.items.map((e) => {
                   const badge = past ? null : when(e);
                   return (
-                    <li key={e.id} className="card flex gap-3 p-3" data-testid="event">
+                    <li key={e.id} className="sheet-row items-start" data-testid="event">
                       <div
-                        className={`flex w-14 shrink-0 flex-col items-center justify-center rounded-xl py-2 text-center ${
+                        className={`flex w-14 shrink-0 flex-col items-center justify-center rounded-sm py-2 text-center ${
                           past ? "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400" : "bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-brand-200"
                         }`}
                         aria-hidden="true"
                       >
-                        <span className="text-xl font-bold leading-none tabular-nums">{e.start.getUTCDate()}</span>
+                        <span className="font-display text-2xl font-bold leading-none tabular-nums">{e.start.getUTCDate()}</span>
                         <span className="mt-1 text-[11px] font-semibold uppercase">
                           {e.start.toLocaleDateString(t.intl, { timeZone: "UTC", month: "short" }).replace(".", "")}
                         </span>
@@ -192,12 +199,12 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
                               {e.name}
                             </Link>
                           </h3>
-                          <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] font-semibold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                          <span className="text-xs text-zinc-600 dark:text-zinc-400">
                             {(E.types as Record<string, string>)[e.eventType] ?? e.eventType}
                           </span>
                           {e.announceStatus !== "announced" || !past ? (
                             <span
-                              className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                              className={`rounded-sm px-2 py-0.5 text-[11px] font-semibold ${
                                 e.announceStatus === "cancelled"
                                   ? "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300"
                                   : e.announceStatus === "tickets"
@@ -212,13 +219,13 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
                             </span>
                           ) : null}
                           {going.has(e.id) ? (
-                            <span className="rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700 dark:bg-brand-900/40 dark:text-brand-200" data-testid="going-chip">
+                            <span className="rounded-sm bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700 dark:bg-brand-900/40 dark:text-brand-200" data-testid="going-chip">
                               {E.goingYes}
                             </span>
                           ) : null}
                           {badge ? (
                             <span
-                              className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                              className={`rounded-sm px-2 py-0.5 text-[11px] font-semibold ${
                                 badge.hot ? "bg-accent-100 text-accent-700 dark:bg-accent-700/30 dark:text-accent-300" : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
                               }`}
                             >

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ChevronLeftIcon, DressFormIcon } from "./Icons";
+import { PART_STATUSES } from "@/lib/constants";
+import { ChevronLeftIcon } from "./Icons";
 
 const statusColors: Record<string, string> = {
   idea: "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
@@ -15,7 +16,7 @@ const statusColors: Record<string, string> = {
 export function StatusBadge({ status, label }: { status: string; label: string }) {
   return (
     <span
-      className={`inline-flex items-center rounded-md border border-zinc-900/10 dark:border-white/10 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider ${
+      className={`inline-flex items-center rounded-sm px-1.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${
         statusColors[status] ?? statusColors.idea
       }`}
     >
@@ -33,10 +34,22 @@ export function ProgressBar({ value, label }: { value: number; label: string }) 
       aria-valuenow={pct}
       aria-valuemin={0}
       aria-valuemax={100}
-      className="tape h-3 w-full overflow-hidden rounded-sm"
+      className="tape h-2 w-full overflow-hidden"
     >
-      <div className="h-full rounded-sm bg-accent-500 transition-all" style={{ width: `${pct}%` }} />
+      <div className="h-full bg-brand-600 dark:bg-brand-400 transition-all" style={{ width: `${pct}%` }} />
     </div>
+  );
+}
+
+/** Where a part is: needed → ordered → arrived → building → done. Hidden from screen readers; print the status word next to it. */
+export function PartRail({ status }: { status: string }) {
+  const step = (PART_STATUSES as readonly string[]).indexOf(status);
+  return (
+    <span className="rail" aria-hidden="true" data-done={status === "done" || undefined}>
+      {PART_STATUSES.map((s, i) => (
+        <i key={s} data-on={i <= step || undefined} />
+      ))}
+    </span>
   );
 }
 
@@ -50,11 +63,10 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border-2 border-dashed border-zinc-300 px-6 py-10 text-center dark:border-zinc-700">
-      <DressFormIcon className="mx-auto mb-2 h-12 w-12 text-zinc-400 dark:text-zinc-500" />
-      <h3 className="font-display text-lg font-semibold">{title}</h3>
+    <div className="border-y border-zinc-300 px-4 py-8 text-left dark:border-zinc-700">
+      <h3 className="font-display text-2xl font-bold uppercase">{title}</h3>
       {children ? <div className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{children}</div> : null}
-      {action ? <div className="mt-4 flex justify-center">{action}</div> : null}
+      {action ? <div className="mt-4 flex justify-start">{action}</div> : null}
     </div>
   );
 }
@@ -68,15 +80,5 @@ export function BackLink({ href, children }: { href: string; children: React.Rea
       <ChevronLeftIcon className="h-4 w-4" />
       {children}
     </Link>
-  );
-}
-
-export function Stat({ label, value, sub }: { label: string; value: React.ReactNode; sub?: React.ReactNode }) {
-  return (
-    <div className="card p-3">
-      <div className="font-mono text-[11px] font-medium uppercase tracking-widest text-zinc-600 dark:text-zinc-400">{label}</div>
-      <div className="mt-1 font-display text-xl font-semibold leading-tight tabular-nums sm:text-2xl">{value}</div>
-      {sub ? <div className="text-xs text-zinc-600 dark:text-zinc-400">{sub}</div> : null}
-    </div>
   );
 }

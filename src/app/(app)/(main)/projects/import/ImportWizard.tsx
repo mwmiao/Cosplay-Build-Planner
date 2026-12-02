@@ -179,7 +179,7 @@ export function ImportWizard({ projects }: { projects: ProjectOption[] }) {
               <dt className="text-zinc-600 dark:text-zinc-400">{T.project}</dt>
               <dd className="font-semibold">
                 {preview.projectName}
-                {preview.series ? <span className="font-normal text-zinc-600"> · {preview.series}</span> : null}
+                {preview.series ? <span className="font-normal text-zinc-600 dark:text-zinc-400"> · {preview.series}</span> : null}
               </dd>
               <dt className="text-zinc-600 dark:text-zinc-400">{T.expenses}</dt>
               <dd className="tabular-nums">{preview.partCount}</dd>
