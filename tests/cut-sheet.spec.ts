@@ -11,7 +11,9 @@ async function addPart(page: Page, projectId: string, name: string) {
 
 test("project page puts the build parts first, grouped by what to do next", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await register(page, newUser("Sheet"));
+  // The shared test database keeps this user, and moderation.spec.ts needs "Suspendee" to stay on the first
+  // page of the admin user list (sorted by name), so this name has to sort after it.
+  await register(page, newUser("Tailor"));
   const projectId = await createProject(page, "Cut sheet");
   await addPart(page, projectId, "Finished wig");
   await addPart(page, projectId, "Chest armour");
