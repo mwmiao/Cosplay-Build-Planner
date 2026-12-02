@@ -82,13 +82,3 @@ export function BackLink({ href, children }: { href: string; children: React.Rea
     </Link>
   );
 }
-
-export function Stat({ label, value, sub }: { label: string; value: React.ReactNode; sub?: React.ReactNode }) {
-  return (
-    <div className="card p-3">
-      <div className="text-xs text-zinc-600 dark:text-zinc-400">{label}</div>
-      <div className="mt-1 font-display text-2xl font-bold leading-tight tabular-nums">{value}</div>
-      {sub ? <div className="text-xs text-zinc-600 dark:text-zinc-400">{sub}</div> : null}
-    </div>
-  );
-}
