@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Barlow_Condensed, Public_Sans } from "next/font/google";
+import { Bricolage_Grotesque, Public_Sans } from "next/font/google";
 import { KeepFormValues } from "@/components/KeepFormValues";
 import { I18nProvider } from "@/i18n/client";
 import { getI18n } from "@/i18n/server";
 import { DEFAULT_PALETTE, THEME_COLORS } from "@/lib/palettes";
 import "./globals.css";
 
-const display = Barlow_Condensed({ subsets: ["latin", "latin-ext"], weight: ["600", "700"], variable: "--font-display", display: "swap" });
+const display = Bricolage_Grotesque({ subsets: ["latin", "latin-ext"], variable: "--font-display", display: "swap" });
 const body = Public_Sans({ subsets: ["latin", "latin-ext"], variable: "--font-body", display: "swap" });
 
 export async function generateMetadata(): Promise<Metadata> {

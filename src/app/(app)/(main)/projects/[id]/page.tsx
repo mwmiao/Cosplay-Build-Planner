@@ -594,7 +594,7 @@ export default async function ProjectPage({
             {C.title}
           </h2>
           <span
-            className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+            className={`rounded-sm px-2.5 py-0.5 text-xs font-semibold ${
               publication
                 ? "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300"
                 : "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"

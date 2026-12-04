@@ -78,6 +78,20 @@ test("project summary with a budget stays short enough to show the parts", async
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 
+test("sticky create bar meets the bottom of its card on phones", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  // Sorts after "Suspendee", see above.
+  await register(page, newUser("Tailor"));
+  await page.goto("/projects/new");
+  const bar = page.locator(".sticky-actions");
+  const card = page.locator(".card", { has: bar });
+  // Scrolled to the end, so the bar rests in its place in the card instead of sticking above the nav.
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const barBox = (await bar.boundingBox())!;
+  const cardBox = (await card.boundingBox())!;
+  expect(Math.abs(barBox.y + barBox.height - (cardBox.y + cardBox.height))).toBeLessThanOrEqual(2);
+});
+
 test("event filters start folded away and arrive open on a filtered address", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   // Sorts after "Suspendee", see above.

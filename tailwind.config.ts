@@ -18,9 +18,11 @@ const config: Config = {
         accent: scale("accent", [100, 300, 500, 700]),
         zinc: scale("zinc", FULL),
       },
+      // One shape language: 6px on controls, 8px on surfaces and images.
+      borderRadius: { sm: "0.375rem", md: "0.375rem", lg: "0.5rem", xl: "0.5rem", "2xl": "0.5rem" },
       fontFamily: {
         sans: ["var(--font-body)", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
-        display: ["var(--font-display)", "Arial Narrow", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "system-ui", "sans-serif"],
       },
     },
   },
