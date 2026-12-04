@@ -399,6 +399,8 @@ export const ptPT: Dict = {
     title: "Definições",
     appearance: "Aparência",
     theme: { system: "Sistema", light: "Claro", dark: "Escuro" },
+    palette: "Tema de cor",
+    palettes: { studio: "Estúdio", cutsheet: "Folha de corte", moss: "Musgo", plum: "Ameixa" },
     language: "Idioma",
     languageHint: "Guardado neste dispositivo.",
     currency: "Moeda",

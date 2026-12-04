@@ -395,6 +395,8 @@ export const en = {
     title: "Settings",
     appearance: "Appearance",
     theme: { system: "System", light: "Light", dark: "Dark" } as Record<string, string>,
+    palette: "Colour theme",
+    palettes: { studio: "Studio", cutsheet: "Cut sheet", moss: "Moss", plum: "Plum" },
     language: "Language",
     languageHint: "Saved on this device.",
     currency: "Currency",
