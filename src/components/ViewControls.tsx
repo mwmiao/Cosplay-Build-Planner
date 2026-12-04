@@ -41,7 +41,7 @@ export function ViewControls({
   };
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex min-w-0 max-w-full items-center gap-2">
       <label className="sr-only" htmlFor={`${cookie}-sort`}>
         {V.sortBy}
       </label>
@@ -49,7 +49,7 @@ export function ViewControls({
         id={`${cookie}-sort`}
         value={sort}
         onChange={(e) => go({ sort: e.target.value })}
-        className="input w-auto py-1 pr-8 text-sm"
+        className="input w-auto min-w-0 max-w-full py-1 pr-8 text-sm"
         data-testid="sort-select"
       >
         {options.map((o) => (
@@ -58,7 +58,7 @@ export function ViewControls({
           </option>
         ))}
       </select>
-      <div className="segmented" role="group" aria-label={V.layout}>
+      <div className="segmented shrink-0" role="group" aria-label={V.layout}>
         {(["grid", "list"] as const).map((v) => (
           <button
             key={v}
