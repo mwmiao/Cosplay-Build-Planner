@@ -111,6 +111,10 @@
   .rail > i { @apply block h-4 w-2 border border-zinc-500; }
   .rail > i[data-on] { @apply border-brand-600 bg-brand-600 dark:border-brand-400 dark:bg-brand-400; }
   .rail[data-done] > i { @apply border-zinc-900 bg-zinc-900 dark:border-zinc-100 dark:bg-zinc-100; }
+  /* A page section: separated by a rule and space, not boxed. */
+  .panel { @apply border-t border-zinc-300 py-5 dark:border-zinc-700; }
+  .segmented { @apply inline-flex rounded-md border border-zinc-300 p-0.5 dark:border-zinc-700; }
+  .segment-on { @apply bg-zinc-900 text-zinc-50 dark:bg-zinc-100 dark:text-zinc-900; }
 }
 
 /* Inside a card the sticky bar must meet the card's bottom edge on phones.

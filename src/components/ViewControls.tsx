@@ -49,7 +49,7 @@ export function ViewControls({
         id={`${cookie}-sort`}
         value={sort}
         onChange={(e) => go({ sort: e.target.value })}
-        className="input min-h-9 w-auto py-1 pr-8 text-sm"
+        className="input w-auto py-1 pr-8 text-sm"
         data-testid="sort-select"
       >
         {options.map((o) => (
@@ -58,7 +58,7 @@ export function ViewControls({
           </option>
         ))}
       </select>
-      <div className="flex rounded-xl border border-zinc-300 p-0.5 dark:border-zinc-700" role="group" aria-label={V.layout}>
+      <div className="segmented" role="group" aria-label={V.layout}>
         {(["grid", "list"] as const).map((v) => (
           <button
             key={v}
@@ -67,8 +67,8 @@ export function ViewControls({
             aria-pressed={view === v}
             aria-label={v === "grid" ? V.grid : V.list}
             title={v === "grid" ? V.grid : V.list}
-            className={`flex h-8 w-9 items-center justify-center rounded-lg ${
-              view === v ? "bg-brand-600 text-white" : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
+            className={`flex h-11 w-11 items-center justify-center rounded-sm ${
+              view === v ? "segment-on" : "text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800"
             }`}
           >
             {v === "grid" ? <GridIcon className="h-4 w-4" /> : <ListIcon className="h-4 w-4" />}

@@ -55,12 +55,12 @@ export default async function SettingsPage() {
     <>
       <h1 className="page-title mb-4">{S.title}</h1>
 
-      <section className="card mb-6 space-y-6">
+      <section className="panel mb-6 space-y-6">
         <LanguagePicker />
         <ThemePicker />
       </section>
 
-      <section className="card mb-6 space-y-4" aria-labelledby="currency-title">
+      <section className="panel mb-6 space-y-4" aria-labelledby="currency-title">
         <h2 id="currency-title" className="section-title">
           {S.currency}
         </h2>
@@ -99,7 +99,7 @@ export default async function SettingsPage() {
         </details>
       </section>
 
-      <section className="card mb-6" aria-labelledby="deleted-title">
+      <section className="panel mb-6" aria-labelledby="deleted-title">
         <h2 id="deleted-title" className="section-title mb-1">
           {S.deleted}
         </h2>
@@ -132,7 +132,7 @@ export default async function SettingsPage() {
         )}
       </section>
 
-      <details className="card mb-6 text-sm">
+      <details className="panel mb-6 text-sm">
         <summary className="expander">{S.about}</summary>
         <dl className="mt-2 grid grid-cols-2 gap-y-1">
           <dt className="text-zinc-600 dark:text-zinc-400">{S.version}</dt>
@@ -175,7 +175,7 @@ export default async function SettingsPage() {
         <p className="hint mt-3">{S.dataHint}</p>
       </details>
 
-      <section className="card mb-6 flex flex-wrap items-center justify-between gap-3" aria-label={t.auth.account}>
+      <section className="panel mb-6 flex flex-wrap items-center justify-between gap-3" aria-label={t.auth.account}>
         <div className="min-w-0 text-sm">
           <div className="font-semibold">{t.auth.signedInAs(user.name)}</div>
           <div className="truncate text-zinc-600 dark:text-zinc-400">{user.email}</div>
