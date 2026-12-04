@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Cover } from "@/components/Cover";
 import { EmptyState, ProgressBar } from "@/components/ui";
 import { ViewControls } from "@/components/ViewControls";
 import { getI18n } from "@/i18n/server";
@@ -19,7 +20,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
   const { t, f } = await getI18n();
   const C = t.community;
   const q = typeof search.q === "string" ? search.q.slice(0, 100) : "";
-  const { sort, view } = await viewPrefs<CommunitySort>("community-view", search, COMMUNITY_SORTS, { sort: "newest", view: "list" });
+  const { sort, view } = await viewPrefs<CommunitySort>("community-view", search, COMMUNITY_SORTS, { sort: "newest", view: "grid" });
   const page = Math.max(1, Math.min(10_000, Number.parseInt(search.page ?? "1", 10) || 1));
   const user = await getCurrentUser();
   const saved = !!search.saved && !!user && !user.isGuest;
@@ -116,50 +117,37 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
             />
           </div>
           <ul
-            className={view === "grid" ? "grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" : "grid grid-cols-1 gap-3 sm:grid-cols-2"}
+            className={view === "grid" ? "grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3" : "sheet"}
             data-testid="community-list"
             data-layout={view}
           >
             {result.items.map((p) => {
-              const image = p.cover ? (
-                <img decoding="async"
-                  src={p.cover.thumbUrl}
-                  alt=""
-                  loading="lazy"
-                  className={view === "grid" ? "aspect-[4/3] w-full object-cover" : "h-24 w-24 shrink-0 rounded-xl object-cover"}
+              const image = (
+                <Cover
+                  src={p.cover?.thumbUrl}
+                  name={p.title}
+                  className={view === "grid" ? "aspect-[4/5] w-full rounded-lg" : "h-24 w-20 shrink-0 rounded-lg"}
                 />
-              ) : (
-                <div
-                  className={`flex shrink-0 items-center justify-center swatch font-display font-bold ${
-                    view === "grid" ? "aspect-[4/3] w-full text-4xl" : "h-24 w-24 rounded-xl text-2xl"
-                  }`}
-                >
-                  {p.title.slice(0, 1).toUpperCase()}
-                </div>
               );
               if (view === "grid") {
                 return (
                   <li key={p.id} className="min-w-0">
-                    <Link href={`/community/${p.id}`} className="card flex h-full flex-col overflow-hidden p-0 transition-colors hover:border-brand-400">
+                    <Link href={`/community/${p.id}`} className="flex h-full min-w-0 flex-col gap-1 rounded-lg">
                       {image}
-                      <div className="flex min-w-0 flex-1 flex-col gap-1 p-3">
-                        <h2 className="truncate font-semibold">{p.title}</h2>
-                        <p className="truncate text-xs text-zinc-600 dark:text-zinc-400">
-                          {[p.series, C.byCreator(p.creator.displayName)].filter(Boolean).join(" · ")}
-                        </p>
-                        <div className="mt-auto flex items-center gap-2 pt-1">
-                          <ProgressBar value={p.progressPercent} label={C.progress(p.progressPercent)} />
-                          <span className="text-xs font-semibold tabular-nums">{p.progressPercent}%</span>
-                        </div>
-                        <p className="truncate text-xs text-zinc-600 dark:text-zinc-400">{dateLine(p)}</p>
-                      </div>
+                      <h2 className="mt-1 line-clamp-2 break-words font-display text-lg font-bold leading-tight">{p.title}</h2>
+                      <p className="truncate text-xs text-zinc-600 dark:text-zinc-400">
+                        {[p.series, C.byCreator(p.creator.displayName)].filter(Boolean).join(" · ")}
+                      </p>
+                      <span className="mt-auto pt-1 text-right text-xs font-semibold tabular-nums">{p.progressPercent}%</span>
+                      <ProgressBar value={p.progressPercent} label={C.progress(p.progressPercent)} />
+                      <p className="truncate text-xs text-zinc-600 dark:text-zinc-400">{dateLine(p)}</p>
                     </Link>
                   </li>
                 );
               }
               return (
                 <li key={p.id} className="min-w-0">
-                  <Link href={`/community/${p.id}`} className="card flex h-full gap-3 transition-colors hover:border-brand-400">
+                  <Link href={`/community/${p.id}`} className="sheet-row transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-900">
                     {image}
                     <div className="min-w-0 flex-1">
                       <h2 className="truncate font-semibold">{p.title}</h2>

@@ -143,3 +143,22 @@ test("projects header fits narrow phones", async ({ page }) => {
   expect(button.y).toBeLessThan(heading.y + heading.height);
   expect(heading.y).toBeLessThan(button.y + button.height);
 });
+
+test("a project without a picture shows fabric swatches", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  // Sorts after "Suspendee", see above.
+  await register(page, newUser("Tailor"));
+  // A long unbroken name must not widen the two-column grid.
+  const projectId = await createProject(page, "Swatchlessunbrokencharactername".repeat(2));
+  await page.goto("/projects");
+  const list = page.getByTestId("projects-list");
+  await expect(list).toHaveAttribute("data-layout", "grid");
+  await expect(list.locator("img")).toHaveCount(0);
+  await expect(list.locator("[data-swatch]")).toHaveCount(1);
+
+  await page.setViewportSize({ width: 320, height: 700 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+
+  await page.goto(`/projects/${projectId}`);
+  await expect(page.getByRole("link", { name: "Main picture", exact: true })).toHaveAttribute("href", `/projects/${projectId}/edit#cover`);
+});

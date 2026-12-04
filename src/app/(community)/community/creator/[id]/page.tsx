@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Cover } from "@/components/Cover";
 import { BackLink } from "@/components/ui";
 import { getI18n } from "@/i18n/server";
 import { listPublicProjects, visible } from "@/lib/community/view";
@@ -35,21 +36,13 @@ export default async function CreatorPage({ params, searchParams }: { params: Pr
       <BackLink href="/community">{C.back}</BackLink>
       <h1 className="page-title break-words">{creator.owner.name}</h1>
       <p className="mb-4 text-sm text-zinc-600 dark:text-zinc-400">{C.results(result.total)}</p>
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" data-testid="creator-projects">
+      <ul className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 lg:grid-cols-4" data-testid="creator-projects">
         {result.items.map((p) => (
           <li key={p.id} className="min-w-0">
-            <Link href={`/community/${p.id}`} className="card flex h-full flex-col overflow-hidden p-0 transition-colors hover:border-brand-400">
-              {p.cover ? (
-                <img decoding="async" src={p.cover.thumbUrl} alt="" loading="lazy" className="aspect-[4/3] w-full object-cover" />
-              ) : (
-                <div className="flex aspect-[4/3] w-full items-center justify-center swatch font-display text-4xl font-bold">
-                  {p.title.slice(0, 1).toUpperCase()}
-                </div>
-              )}
-              <div className="min-w-0 p-3">
-                <h2 className="truncate font-semibold">{p.title}</h2>
-                {p.series ? <p className="truncate text-xs text-zinc-600 dark:text-zinc-400">{p.series}</p> : null}
-              </div>
+            <Link href={`/community/${p.id}`} className="flex h-full min-w-0 flex-col gap-1 rounded-lg">
+              <Cover src={p.cover?.thumbUrl} name={p.title} className="aspect-[4/5] w-full rounded-lg" />
+              <h2 className="mt-1 line-clamp-2 break-words font-display text-lg font-bold leading-tight">{p.title}</h2>
+              {p.series ? <p className="truncate text-xs text-zinc-600 dark:text-zinc-400">{p.series}</p> : null}
             </Link>
           </li>
         ))}
