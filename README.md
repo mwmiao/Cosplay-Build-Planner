@@ -99,6 +99,8 @@ Everything lives in `data/`: the database, uploads, secrets and backups. Startin
 docker exec -it cosplay-planner node scripts/reset-password.js --email user@example.com
 ```
 
+**Thumbnails from older versions** were cut square. To rebuild them so they show the whole picture, back up `data/`, check the count with `docker exec cosplay-planner node scripts/rebuild-thumbs.js --dry-run`, then run it again without `--dry-run`. Guest pictures keep their square thumbnails.
+
 **Moderators and admins:** admins are made with the `set-admin` command above. In the app, admins grant or remove the moderator role and can suspend an account under **Moderation → Users and roles**. A suspended person is signed out, can't log in, and their Community projects are hidden until restored. Nothing is deleted. The latest role changes and suspensions are listed on that page.
 
 **Deleting an account:** people can delete their own account under **Account**. It needs their password and removes their projects, images and published pages for good. Admin accounts can't delete themselves: first remove the admin role with `docker exec cosplay-planner node scripts/set-admin.js --email you@example.com --remove`.

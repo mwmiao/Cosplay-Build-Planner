@@ -205,7 +205,13 @@ export default async function ProjectPage({
             <div className="w-24 shrink-0 sm:w-40">
               <LightboxGroup images={lightboxImages([cover])}>
                 <LightboxThumb index={0} label={t.lightbox.open(project.characterName)}>
-                  <img src={`/api/uploads/${cover.thumbPath}`} alt="" className="aspect-[4/5] w-full object-cover" data-testid="project-cover" />
+                  <img
+                    src={`/api/uploads/${cover.thumbPath}`}
+                    alt=""
+                    className="aspect-[4/5] w-full object-cover"
+                    style={{ objectPosition: `${cover.focusX ?? 50}% ${cover.focusY ?? 30}%` }}
+                    data-testid="project-cover"
+                  />
                 </LightboxThumb>
               </LightboxGroup>
             </div>

@@ -69,6 +69,23 @@ export async function removeCover(projectId: string): Promise<void> {
   revalidate(pid);
 }
 
+const percent = z.coerce.number().int().min(0).max(100);
+const focusSchema = z.object({ focusX: percent, focusY: percent });
+
+/** Saves which point of the main picture stays in view where it is cropped. */
+export async function setImageFocus(projectId: string, imageId: string, formData: FormData): Promise<void> {
+  const user = await requireUser();
+  const pid = idSchema.parse(projectId);
+  const id = idSchema.parse(imageId);
+  const data = focusSchema.parse(formToObject(formData));
+  const result = await db.referenceImage.updateMany({
+    where: { id, projectId: pid, kind: "cover", project: { ownerId: user.id, deletedAt: null } },
+    data,
+  });
+  if (result.count !== 1) notFound();
+  revalidate(pid);
+}
+
 const idList = z.array(idSchema).min(1).max(500);
 
 /**

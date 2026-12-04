@@ -69,7 +69,7 @@ export default async function ProjectsPage({
         },
       },
       // Only the main picture chosen by the owner (never just the first reference).
-      references: { where: { kind: "cover" }, take: 1, select: { thumbPath: true } },
+      references: { where: { kind: "cover" }, take: 1, select: { thumbPath: true, focusX: true, focusY: true } },
       publication: { select: { id: true } },
     },
   });
@@ -162,10 +162,11 @@ export default async function ProjectsPage({
         >
           {rows.map(({ p, stats }) => {
             const days = daysUntil(p.deadline);
-            const thumb = p.references[0]?.thumbPath;
+            const cover = p.references[0];
             const image = (
               <Cover
-                src={thumb ? `/api/uploads/${thumb}` : null}
+                src={cover ? `/api/uploads/${cover.thumbPath}` : null}
+                focus={cover ? { x: cover.focusX, y: cover.focusY } : undefined}
                 name={p.characterName}
                 className={view === "grid" ? "aspect-[4/5] w-full rounded-lg" : "h-24 w-20 shrink-0 rounded-lg"}
               />

@@ -1,4 +1,5 @@
 import { type Page, expect, test } from "@playwright/test";
+import sharp from "sharp";
 import { parseJsonLd, parseViralAgenda, robotsAllows } from "../src/lib/events/parse";
 import { PNG, asNewPerson, createProject, makeAdmin, newUser, register } from "./helpers";
 
@@ -86,6 +87,56 @@ test("main picture is uploaded on purpose; references never replace it", async (
   page.on("dialog", (d) => d.accept());
   await page.getByRole("button", { name: "Remove main picture" }).click();
   await expect(page.getByTestId("cover-preview")).toHaveCount(0);
+});
+
+test("thumbnails keep the whole picture; the owner chooses which part stays in view", async ({ page }) => {
+  await register(page, newUser("Uncropped"));
+  const projectId = await createProject(page, "Focus test");
+  const tall = await sharp({ create: { width: 300, height: 900, channels: 3, background: "#7a3d73" } }).png().toBuffer();
+  const res = await page.request.post(`/api/projects/${projectId}/references`, {
+    multipart: { kind: "cover", images: { name: "tall.png", mimeType: "image/png", buffer: tall } },
+    maxRedirects: 0,
+  });
+  expect(res.status()).toBe(303);
+
+  await page.goto("/projects");
+  const listed = page.getByTestId("projects-list").locator("img");
+  await expect(listed).toHaveCSS("object-position", "50% 30%");
+  const thumb = await (await page.request.get((await listed.getAttribute("src"))!)).body();
+  const size = await sharp(thumb).metadata();
+  expect([size.width, size.height]).toEqual([300, 900]);
+
+  await page.goto(`/projects/${projectId}/edit`);
+  // A tap on the whole picture moves the point; the sliders follow.
+  await page.waitForLoadState("networkidle"); // the full picture has loaded and the picker is interactive
+  const picture = page.getByTestId("focus-picture");
+  await expect(picture).toBeVisible();
+  const box = (await picture.boundingBox())!;
+  expect(box.width / box.height).toBeCloseTo(1 / 3, 1);
+  await picture.click({ position: { x: box.width * 0.25, y: box.height * 0.75 } });
+  expect(Number(await page.getByLabel("Left to right").inputValue())).toBeCloseTo(25, -1);
+  expect(Number(await page.getByLabel("Top to bottom").inputValue())).toBeCloseTo(75, -1);
+
+  await page.getByLabel("Left to right").fill("50");
+  await page.getByLabel("Top to bottom").fill("10");
+  await Promise.all([
+    page.waitForResponse((r) => r.request().method() === "POST" && r.ok()),
+    page.getByRole("button", { name: "Save position" }).click(),
+  ]);
+  await expect(page.getByTestId("cover-preview")).toHaveCSS("object-position", "50% 10%");
+  await expect(page.getByLabel("Top to bottom")).toHaveValue("10");
+
+  await page.goto("/projects");
+  await expect(listed).toHaveCSS("object-position", "50% 10%");
+  await page.goto(`/projects/${projectId}`);
+  await expect(page.getByTestId("project-cover")).toHaveCSS("object-position", "50% 10%");
+
+  // The picker fits a 320px screen in Portuguese.
+  await page.context().addCookies([{ name: "lang", value: "pt-PT", url: page.url() }]);
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto(`/projects/${projectId}/edit`);
+  await expect(page.getByLabel("De cima para baixo")).toHaveValue("10");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 
 test("part photos, in-app viewer and manual order for parts and images", async ({ page, browser }) => {

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { FocusPicker } from "@/components/FocusPicker";
 import { ConfirmButton, SubmitButton } from "@/components/FormBits";
 import { LightboxGroup, LightboxThumb } from "@/components/Lightbox";
 import { BackLink } from "@/components/ui";
@@ -12,7 +13,7 @@ import { getProjectOr404 } from "@/lib/queries";
 import { getDefaultCurrency } from "@/lib/settings";
 import { ACCEPT_ATTR } from "@/lib/uploads";
 import { deleteProject, setProjectArchived, updateProject } from "../../actions";
-import { removeCover } from "../references/actions";
+import { removeCover, setImageFocus } from "../references/actions";
 import { lightboxImages } from "../references/ImageCard";
 import { UploadForm } from "../references/UploadForm";
 import { ProjectForm } from "../../ProjectForm";
@@ -93,9 +94,22 @@ export default async function EditProjectPage({
             <div className="w-full shrink-0 sm:w-48">
               <LightboxGroup images={lightboxImages([cover])}>
                 <LightboxThumb index={0} label={t.lightbox.open(F.cover)}>
-                  <img src={`/api/uploads/${cover.thumbPath}`} alt={F.cover} className="aspect-square w-full object-cover" data-testid="cover-preview" />
+                  <img
+                    src={`/api/uploads/${cover.thumbPath}`}
+                    alt={F.cover}
+                    className="aspect-square w-full object-cover"
+                    style={{ objectPosition: `${cover.focusX ?? 50}% ${cover.focusY ?? 30}%` }}
+                    data-testid="cover-preview"
+                  />
                 </LightboxThumb>
               </LightboxGroup>
+              <FocusPicker
+                key={cover.id}
+                action={setImageFocus.bind(null, project.id, cover.id)}
+                src={`/api/uploads/${cover.filePath}`}
+                focusX={cover.focusX}
+                focusY={cover.focusY}
+              />
               <form action={removeCover.bind(null, project.id)} className="mt-2">
                 <ConfirmButton className="btn-ghost w-full text-red-700 dark:text-red-400" message={F.coverRemoveConfirm}>
                   {F.coverRemove}

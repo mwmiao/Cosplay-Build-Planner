@@ -18,7 +18,7 @@ type Format = keyof typeof FORMATS;
 
 export const ACCEPT_ATTR = "image/jpeg,image/png,image/webp,image/gif,image/avif";
 const MAX_DIMENSION = 2400;
-const THUMB_SIZE = 480;
+const THUMB_SIZE = 960;
 
 export type UploadErrorCode = "empty" | "tooLarge" | "unreadable" | "unsupported" | "heic" | "dimensions";
 
@@ -119,7 +119,7 @@ async function storeImageNow(projectId: string, file: File, key?: Buffer | null)
 
   const thumb = await sharp(input, { animated: false, limitInputPixels: MAX_INPUT_PIXELS })
     .rotate()
-    .resize({ width: THUMB_SIZE, height: THUMB_SIZE, fit: "cover", position: "attention" })
+    .resize({ width: THUMB_SIZE, height: THUMB_SIZE, fit: "inside", withoutEnlargement: true })
     .webp({ quality: 75 })
     .toBuffer();
 
