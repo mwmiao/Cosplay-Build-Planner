@@ -58,9 +58,9 @@ test("progress timeline: chronological, editable, private until the owner shows 
   await visitor.page.goto(`/community/${pubId}`);
   await expect(visitor.page.getByTestId("timeline-item")).toHaveCount(2);
 
-  // The public main picture uses the same square as the project page.
+  // The public main picture uses the same 4:5 slot as the project page.
   const box = await visitor.page.getByTestId("public-cover").boundingBox();
-  expect(box && Math.abs(box.width - box.height)).toBeLessThan(2);
+  expect(box && Math.abs(box.width / box.height - 4 / 5)).toBeLessThan(0.02);
 
   await page.goto(`/projects/${projectId}/publish`);
   await page.getByLabel("Show progress timeline").uncheck();
