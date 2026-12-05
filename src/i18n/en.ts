@@ -127,6 +127,7 @@ export const en = {
     coverSaved: "Main picture saved.",
     coverRemove: "Remove main picture",
     coverRemoveConfirm: "Remove the main picture?",
+    coverPick: "Or choose one you already added",
     focus: "Which part to keep in view",
     focusX: "Left to right",
     focusY: "Top to bottom",
@@ -342,6 +343,9 @@ export const en = {
     saved: "Saved.",
     delete: "Delete image",
     deleteConfirm: "Delete this image? This can't be undone.",
+    useAsCover: "Use as main picture",
+    useNamedAsCover: (name: string) => `Use ${name} as main picture`,
+    coverPublicConfirm: "This project is published. The main picture is public. Continue?",
     errors: {
       empty: "That file is empty.",
       tooLarge: (mb: number) => `That image is larger than ${mb} MB.`,

@@ -1,13 +1,17 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
+import { copyFile } from "node:fs/promises";
+import path from "node:path";
 import { revalidatePath } from "next/cache";
 import { getI18n } from "@/i18n/server";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { GUEST_MAX_BYTES, guestUsage } from "@/lib/guest";
 import { reorderPositions } from "@/lib/ordering";
-import { removeStoredFiles } from "@/lib/uploads";
+import { removeStoredFiles, resolveUploadPath } from "@/lib/uploads";
 import { type FormState, formToObject, idSchema, schemas } from "@/lib/validation";
 
 function revalidate(projectId: string) {
@@ -67,6 +71,66 @@ export async function removeCover(projectId: string): Promise<void> {
   await db.referenceImage.deleteMany({ where: { projectId: pid, kind: "cover" } });
   await removeStoredFiles(...covers.flatMap((c) => [c.filePath, c.thumbPath]));
   revalidate(pid);
+}
+
+/**
+ * Makes a picture already added to the project (reference, progress or part
+ * photo) the main picture too. The main picture gets its own copy of the files,
+ * so the source is never moved or changed. A guest's copy stays readable: all
+ * their files are encrypted with the same key.
+ */
+export async function setCoverFrom(projectId: string, imageId: string): Promise<void> {
+  const user = await requireUser();
+  const pid = idSchema.parse(projectId);
+  const id = idSchema.parse(imageId);
+  const source = await db.referenceImage.findFirst({
+    where: { id, projectId: pid, kind: { in: ["reference", "progress", "part"] }, project: { ownerId: user.id, deletedAt: null } },
+  });
+  if (!source) notFound();
+  const { t } = await getI18n();
+  const back = (query: Record<string, string>) => `/projects/${pid}/edit?${new URLSearchParams(query)}#cover`;
+  const refused = (message: string) => back({ uploadError: `${source.originalName}: ${message}` });
+
+  if (user.isGuest && (await guestUsage(user.id)).bytes + source.sizeBytes > GUEST_MAX_BYTES) {
+    redirect(refused(t.guest.storageFull(Math.round(GUEST_MAX_BYTES / 1024 / 1024))));
+  }
+
+  // New random name, same suffix (".jpg", ".thumb.webp", ".enc", ".thumb.enc").
+  const name = randomUUID();
+  const copyPath = (original: string) => {
+    const file = path.posix.basename(original);
+    return `${pid}/${name}${file.slice(file.indexOf("."))}`;
+  };
+  const filePath = copyPath(source.filePath);
+  const thumbPath = copyPath(source.thumbPath);
+  try {
+    await copyFile(resolveUploadPath(source.filePath)!, resolveUploadPath(filePath)!);
+    await copyFile(resolveUploadPath(source.thumbPath)!, resolveUploadPath(thumbPath)!);
+  } catch (err) {
+    console.error("Copying an image to the main picture failed", err);
+    await removeStoredFiles(filePath, thumbPath);
+    redirect(refused(t.refs.errors.notSaved));
+  }
+
+  const { mimeType, sizeBytes, width, height, encrypted, originalName, focusX, focusY } = source;
+  const data = { projectId: pid, kind: "cover", filePath, thumbPath, mimeType, sizeBytes, width, height, encrypted, originalName, focusX, focusY };
+  // One main picture per project: swap it in, then remove the old files.
+  let previous;
+  try {
+    previous = await db.$transaction(async (tx) => {
+      const old = await tx.referenceImage.findMany({ where: { projectId: pid, kind: "cover" } });
+      await tx.referenceImage.deleteMany({ where: { projectId: pid, kind: "cover" } });
+      await tx.referenceImage.create({ data });
+      return old;
+    });
+  } catch (err) {
+    await removeStoredFiles(filePath, thumbPath);
+    throw err;
+  }
+  // Outside the try: if this fails, the copies are already the main picture.
+  await removeStoredFiles(...previous.flatMap((p) => [p.filePath, p.thumbPath]));
+  revalidate(pid);
+  redirect(back({ uploaded: "1" }));
 }
 
 const percent = z.coerce.number().int().min(0).max(100);

@@ -10,7 +10,7 @@ import { env } from "@/lib/env";
 import { getProjectOr404 } from "@/lib/queries";
 import { ACCEPT_ATTR } from "@/lib/uploads";
 import { reorderImages } from "./actions";
-import { ImageCard, lightboxImages } from "./ImageCard";
+import { ImageCard, coverPublication, lightboxImages } from "./ImageCard";
 import { UploadForm } from "./UploadForm";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -36,6 +36,7 @@ export default async function ReferencesPage({
     where: { projectId: project.id, kind: "reference" },
     orderBy: [{ position: "asc" }, { createdAt: "asc" }],
   });
+  const publication = await coverPublication(project.id);
   const uploaded = Number(search.uploaded ?? 0);
 
   // Groups in the order they first appear, ungrouped last.
@@ -151,7 +152,7 @@ export default async function ReferencesPage({
                     ) : null}
                     <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                       {s.items.map((img) => (
-                        <ImageCard key={img.id} projectId={project.id} image={img} index={indexOf.get(img.id) ?? 0} t={t} groups={groups} />
+                        <ImageCard key={img.id} projectId={project.id} image={img} index={indexOf.get(img.id) ?? 0} t={t} groups={groups} publication={publication} />
                       ))}
                     </ul>
                   </section>

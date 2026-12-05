@@ -21,7 +21,7 @@ import { setProjectArchived } from "../actions";
 import { reorderParts, togglePartDone } from "./parts/actions";
 import { dismissGuide } from "../actions";
 import { deleteReference, updateProgress } from "./references/actions";
-import { lightboxImages } from "./references/ImageCard";
+import { UseAsCover, lightboxImages } from "./references/ImageCard";
 import { ProgressForm } from "./references/ProgressForm";
 import { UploadForm } from "./references/UploadForm";
 
@@ -105,7 +105,7 @@ export default async function ProjectPage({
   const [publication, moderation] = await Promise.all([
     db.publication.findFirst({
       where: { projectId: project.id, ownerId: user.id },
-      select: { id: true, versionAt: true },
+      select: { id: true, versionAt: true, imageMode: true, includeProgress: true },
     }),
     db.moderationAction.findFirst({
       where: { projectId: project.id, ownerId: user.id },
@@ -584,6 +584,7 @@ export default async function ProjectPage({
                       takenAt={dateInput(img.takenAt ?? img.createdAt)}
                       stages={stages}
                     />
+                    <UseAsCover projectId={project.id} image={img} publication={publication} t={t} />
                     <form action={deleteReference.bind(null, project.id, img.id)}>
                       <ConfirmButton className="btn-danger w-full" message={t.refs.deleteConfirm}>
                         {t.refs.delete}

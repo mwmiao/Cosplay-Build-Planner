@@ -1,3 +1,5 @@
+import { readdirSync, rmSync } from "node:fs";
+import path from "node:path";
 import { type Page, expect, test } from "@playwright/test";
 import sharp from "sharp";
 import { parseJsonLd, parseViralAgenda, robotsAllows } from "../src/lib/events/parse";
@@ -137,6 +139,187 @@ test("thumbnails keep the whole picture; the owner chooses which part stays in v
   await page.goto(`/projects/${projectId}/edit`);
   await expect(page.getByLabel("De cima para baixo")).toHaveValue("10");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+type Exported = { references: { kind: string; caption: string | null }[] };
+const exportedImages = async (page: Page, projectId: string) =>
+  ((await (await page.request.get(`/api/export/projects/${projectId}/json`)).json()) as Exported).references;
+
+/** The main picture's thumbnail on the edit page, checked to load. */
+async function coverSrc(page: Page) {
+  const src = (await page.getByTestId("cover-preview").getAttribute("src"))!;
+  expect((await page.request.get(src)).status()).toBe(200);
+  return src;
+}
+
+test("a picture already added can become the main picture, and stays where it was", async ({ page }) => {
+  await register(page, newUser("Uppicker"));
+  const projectId = await createProject(page, "Pick test");
+  await page.goto(`/projects/${projectId}/edit`);
+  await expect(page.getByText("Or choose one you already added")).toHaveCount(0);
+  await upload(page, projectId, { caption: "Helmet" });
+
+  // From the reference's own Edit menu.
+  await page.goto(`/projects/${projectId}/references`);
+  const card = page.getByTestId("image-card");
+  await card.getByText("Edit").click();
+  await card.getByRole("button", { name: "Use as main picture" }).click();
+  await expect(page).toHaveURL(new RegExp(`/projects/${projectId}/edit\\?uploaded=1#cover`));
+  await expect(page.getByText("Main picture saved.")).toBeVisible();
+  await expect(page.getByTestId("cover-preview")).toBeVisible();
+  let images = await exportedImages(page, projectId);
+  expect(images.filter((i) => i.kind === "cover")).toHaveLength(1);
+  expect(images.filter((i) => i.kind === "reference")).toHaveLength(1);
+
+  // The main picture has its own files: deleting the reference leaves it.
+  const first = await coverSrc(page);
+  page.on("dialog", (d) => d.accept());
+  await page.goto(`/projects/${projectId}/references`);
+  await card.getByText("Edit").click();
+  await card.getByRole("button", { name: "Delete image" }).click();
+  await expect(card).toHaveCount(0);
+  expect((await page.request.get(first)).status()).toBe(200);
+
+  // From the row on the edit page; the replaced main picture's files are removed.
+  await upload(page, projectId, { caption: "Visor" });
+  await page.goto(`/projects/${projectId}/edit`);
+  await page.getByRole("button", { name: "Use Visor as main picture" }).click();
+  await expect(page.getByText("Main picture saved.")).toBeVisible();
+  await expect(page.getByTestId("cover-preview")).not.toHaveAttribute("src", first);
+  const second = await coverSrc(page);
+  expect((await page.request.get(first)).status()).toBe(404);
+  images = await exportedImages(page, projectId);
+  expect(images.filter((i) => i.kind === "cover")).toHaveLength(1);
+  expect(images.filter((i) => i.kind === "reference")).toHaveLength(1);
+
+  // A source whose file is gone changes nothing and leaves no half-made copy.
+  const folder = path.join("./data/playwright-uploads", projectId);
+  await upload(page, projectId, { caption: "Broken" });
+  await page.goto(`/projects/${projectId}/references`);
+  const broken = card.filter({ hasText: "Broken" });
+  const thumb = (await broken.locator("img").getAttribute("src"))!;
+  rmSync(path.join(folder, thumb.split("/").pop()!));
+  const files = readdirSync(folder).sort();
+  await broken.getByText("Edit").click();
+  await broken.getByRole("button", { name: "Use as main picture" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "couldn't be saved." })).toBeVisible();
+  expect(await coverSrc(page)).toBe(second);
+  expect(readdirSync(folder).sort()).toEqual(files);
+
+  // On a 320px screen in Portuguese the row scrolls inside itself.
+  await upload(page, projectId, { caption: "More" }, 5);
+  await page.context().addCookies([{ name: "lang", value: "pt-PT", url: page.url() }]);
+  await page.setViewportSize({ width: 320, height: 720 });
+  const pageWidth = () => page.evaluate(() => document.documentElement.scrollWidth);
+  await page.goto(`/projects/${projectId}/edit`);
+  await expect(page.getByText("Ou escolha uma já adicionada")).toBeVisible();
+  const row = page.getByTestId("cover-pick");
+  expect(await row.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
+  const box = (await row.getByRole("button", { name: "Usar Visor como imagem principal" }).boundingBox())!;
+  expect(box.width).toBeGreaterThanOrEqual(88);
+  expect(box.width / box.height).toBeCloseTo(4 / 5, 1);
+  expect(await pageWidth()).toBeLessThanOrEqual(320);
+  await page.goto(`/projects/${projectId}/references`);
+  await card.first().getByText("Editar").click();
+  await expect(card.first().getByRole("button", { name: "Usar como imagem principal" })).toBeVisible();
+  expect(await pageWidth()).toBeLessThanOrEqual(320);
+});
+
+test("on a published project, making a private photo the main picture asks first", async ({ page }) => {
+  await register(page, newUser("Uppublisher"));
+  const projectId = await createProject(page, `Pick public ${Date.now()}`);
+  await addPart(page, projectId, "Gauntlet");
+  await page.locator("#parts").getByRole("link", { name: /Gauntlet/ }).first().click();
+  await page.waitForURL(/\/parts\/c[a-z0-9]+\/edit/);
+  const partUrl = page.url().split("#")[0]!;
+  const partId = partUrl.split("/parts/")[1]!.split("/")[0]!;
+  await upload(page, projectId, { kind: "part", partId, caption: "Workbench" });
+  await upload(page, projectId, { kind: "progress", caption: "Primer" });
+  await upload(page, projectId, { caption: "Poster" });
+  await upload(page, projectId, { kind: "cover" });
+
+  await page.goto(`/projects/${projectId}/publish`);
+  await page.getByRole("button", { name: "Preview" }).click();
+  await page.getByRole("button", { name: "Publish", exact: true }).click();
+  await expect(page.getByText("Published to the Community.").first()).toBeVisible();
+
+  await page.goto(`/projects/${projectId}/edit`);
+  const before = await coverSrc(page);
+  // References first, then progress, then part photos.
+  const row = page.getByTestId("cover-pick").getByRole("button");
+  await expect(row).toHaveCount(3);
+  for (const [i, name] of ["Poster", "Primer", "Workbench"].entries()) {
+    await expect(row.nth(i)).toHaveAttribute("aria-label", `Use ${name} as main picture`);
+  }
+
+  const asked: string[] = [];
+  page.on("dialog", (d) => {
+    asked.push(d.message());
+    return d.dismiss();
+  });
+  const warning = "This project is published. The main picture is public. Continue?";
+  // The question is asked by the page's script, so wait for it before pressing.
+  const open = async (url: string) => {
+    await page.goto(url);
+    await page.waitForLoadState("networkidle");
+  };
+  // Part photo, from its Edit menu.
+  await open(partUrl);
+  const card = page.getByTestId("image-card");
+  await card.getByText("Edit").click();
+  await card.getByRole("button", { name: "Use as main picture" }).click();
+  await expect.poll(() => asked).toEqual([warning]);
+  // Progress photo (the timeline is not shown publicly), from its Edit menu.
+  await open(`/projects/${projectId}`);
+  const photo = page.getByTestId("timeline-item");
+  await photo.getByText("Edit").click();
+  await photo.getByRole("button", { name: "Use as main picture" }).click();
+  await expect.poll(() => asked).toEqual([warning, warning]);
+  // Both again from the row on the edit page.
+  await open(`/projects/${projectId}/edit`);
+  await page.getByRole("button", { name: "Use Primer as main picture" }).click();
+  await page.getByRole("button", { name: "Use Workbench as main picture" }).click();
+  await expect.poll(() => asked.length).toBe(4);
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+  expect(await coverSrc(page)).toBe(before);
+
+  // A reference is public already, so it doesn't ask.
+  await page.getByRole("button", { name: "Use Poster as main picture" }).click();
+  await expect(page.getByText("Main picture saved.")).toBeVisible();
+  expect(asked).toHaveLength(4);
+  const afterPoster = await coverSrc(page);
+  expect(afterPoster).not.toBe(before);
+
+  // Saying yes goes ahead.
+  page.removeAllListeners("dialog");
+  page.once("dialog", (d) => d.accept());
+  await page.getByRole("button", { name: "Use Workbench as main picture" }).click();
+  await expect(page.getByTestId("cover-preview")).not.toHaveAttribute("src", afterPoster);
+  expect((await exportedImages(page, projectId)).filter((i) => i.kind === "cover")).toHaveLength(1);
+});
+
+test("a guest's picked main picture stays readable", async ({ page }) => {
+  await page.context().setExtraHTTPHeaders({ "x-forwarded-for": `10.78.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}` });
+  await page.goto("/login");
+  await page.waitForLoadState("networkidle");
+  await page.getByRole("button", { name: "Try without an account" }).click();
+  await expect(page).toHaveURL(/\/projects\?welcome=guest/, { timeout: 30_000 });
+  const projectId = await createProject(page, "Guest pick");
+  await upload(page, projectId, { caption: "Mask" });
+
+  await page.goto(`/projects/${projectId}/edit`);
+  await page.getByRole("button", { name: "Use Mask as main picture" }).click();
+  await expect(page.getByText("Main picture saved.")).toBeVisible();
+  const src = await coverSrc(page);
+  expect(src).toMatch(/\.thumb\.enc$/);
+  const full = await page.request.get(src.replace(".thumb.enc", ".enc"));
+  expect(full.status()).toBe(200);
+  expect((await sharp(await full.body()).metadata()).format).toBe("png");
+  await expect.poll(() => page.getByTestId("cover-preview").evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
+  const files = readdirSync(path.join("./data/playwright-uploads", projectId));
+  expect(files).toHaveLength(4);
+  expect(files.every((f) => f.endsWith(".enc"))).toBe(true);
 });
 
 test("part photos, in-app viewer and manual order for parts and images", async ({ page, browser }) => {

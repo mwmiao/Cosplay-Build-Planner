@@ -1,10 +1,58 @@
-import type { ReferenceImage } from "@prisma/client";
-import { ConfirmButton } from "@/components/FormBits";
+import type { Publication, ReferenceImage } from "@prisma/client";
+import { ConfirmButton, SubmitButton } from "@/components/FormBits";
 import { LightboxThumb } from "@/components/Lightbox";
 import type { Dict } from "@/i18n";
+import { db } from "@/lib/db";
 import { hostname } from "@/lib/format";
-import { deleteReference, updateReference } from "./actions";
+import { deleteReference, setCoverFrom, updateReference } from "./actions";
 import { CaptionForm } from "./CaptionForm";
+
+type CoverPublication = Pick<Publication, "imageMode" | "includeProgress"> | null;
+
+/** The publish settings that decide whether choosing a main picture needs a warning. */
+export function coverPublication(projectId: string): Promise<CoverPublication> {
+  return db.publication.findUnique({ where: { projectId }, select: { imageMode: true, includeProgress: true } });
+}
+
+/**
+ * Button that makes this picture the project's main picture. It asks first when
+ * that would publish a picture that is private now (see publicImagesFor).
+ */
+export function UseAsCover({
+  projectId,
+  image,
+  publication,
+  t,
+  className = "btn-secondary w-full",
+  label,
+  children,
+}: {
+  projectId: string;
+  image: ReferenceImage;
+  publication: CoverPublication;
+  t: Dict;
+  className?: string;
+  /** Accessible name when the content is only a picture */
+  label?: string;
+  children?: React.ReactNode;
+}) {
+  const becomesPublic =
+    publication?.imageMode === "all" && (image.kind === "part" || (image.kind === "progress" && !publication.includeProgress));
+  const content = children ?? t.refs.useAsCover;
+  return (
+    <form action={setCoverFrom.bind(null, projectId, image.id)}>
+      {becomesPublic ? (
+        <ConfirmButton className={className} aria-label={label} message={t.refs.coverPublicConfirm}>
+          {content}
+        </ConfirmButton>
+      ) : (
+        <SubmitButton className={className} aria-label={label} pendingText={t.common.working}>
+          {content}
+        </SubmitButton>
+      )}
+    </form>
+  );
+}
 
 /**
  * One private image with its caption, source and edit/delete controls. Used
@@ -17,12 +65,14 @@ export function ImageCard({
   index,
   t,
   groups,
+  publication,
 }: {
   projectId: string;
   image: ReferenceImage;
   index: number;
   t: Dict;
   groups?: string[];
+  publication: CoverPublication;
 }) {
   const R = t.refs;
   return (
@@ -53,6 +103,7 @@ export function ImageCard({
             groupName={groups ? (image.groupName ?? "") : undefined}
             groups={groups}
           />
+          <UseAsCover projectId={projectId} image={image} publication={publication} t={t} />
           <form action={deleteReference.bind(null, projectId, image.id)}>
             <ConfirmButton className="btn-danger w-full" message={R.deleteConfirm}>
               {R.delete}

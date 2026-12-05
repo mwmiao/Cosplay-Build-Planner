@@ -14,7 +14,7 @@ import { getDefaultCurrency } from "@/lib/settings";
 import { ACCEPT_ATTR } from "@/lib/uploads";
 import { deleteProject, setProjectArchived, updateProject } from "../../actions";
 import { removeCover, setImageFocus } from "../references/actions";
-import { lightboxImages } from "../references/ImageCard";
+import { UseAsCover, coverPublication, lightboxImages } from "../references/ImageCard";
 import { UploadForm } from "../references/UploadForm";
 import { ProjectForm } from "../../ProjectForm";
 
@@ -36,13 +36,24 @@ export default async function EditProjectPage({
   const F = t.projectForm;
   const archived = project.archivedAt !== null;
   const base = project.currency ?? (await getDefaultCurrency(user.id));
-  const [converted, cover, eventNames] = await Promise.all([
+  const [converted, cover, eventNames, publication, ...added] = await Promise.all([
     db.buildPart.count({
       where: { projectId: project.id, deletedAt: null, paidAt: { not: null }, currency: { not: null } },
     }),
     db.referenceImage.findFirst({ where: { projectId: project.id, kind: "cover" } }),
     upcomingEventNames(),
+    coverPublication(project.id),
+    // Pictures that can become the main picture: references, then progress, then part photos.
+    ...["reference", "progress", "part"].map((kind) =>
+      db.referenceImage.findMany({
+        // Photos of deleted parts aren't offered.
+        where: { projectId: project.id, kind, OR: [{ partId: null }, { part: { deletedAt: null } }] },
+        orderBy: { createdAt: "desc" },
+        take: 24,
+      }),
+    ),
   ]);
+  const choices = added.flat().slice(0, 24);
 
   return (
     <>
@@ -127,6 +138,29 @@ export default async function EditProjectPage({
             />
           </div>
         </div>
+        {choices.length ? (
+          <div className="mt-4">
+            <h3 id="cover-pick-title" className="mb-1 text-sm font-semibold">
+              {F.coverPick}
+            </h3>
+            <ul className="flex gap-2 overflow-x-auto p-1" aria-labelledby="cover-pick-title" data-testid="cover-pick">
+              {choices.map((img) => (
+                <li key={img.id} className="shrink-0">
+                  <UseAsCover
+                    projectId={project.id}
+                    image={img}
+                    publication={publication}
+                    t={t}
+                    label={t.refs.useNamedAsCover(img.caption ?? img.originalName)}
+                    className="flex aspect-[4/5] w-[5.5rem] items-center justify-center overflow-hidden rounded-lg border border-zinc-300 text-xs disabled:opacity-60 dark:border-zinc-700"
+                  >
+                    <img decoding="async" loading="lazy" src={`/api/uploads/${img.thumbPath}`} alt="" className="h-full w-full object-cover" />
+                  </UseAsCover>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
       </section>
 
       <section className="card mt-6 space-y-4" aria-labelledby="danger-zone">

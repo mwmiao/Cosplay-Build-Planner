@@ -127,6 +127,7 @@ export const ptPT: Dict = {
     coverSaved: "Imagem principal guardada.",
     coverRemove: "Remover imagem principal",
     coverRemoveConfirm: "Remover a imagem principal?",
+    coverPick: "Ou escolha uma já adicionada",
     focus: "Que parte manter visível",
     focusX: "Da esquerda para a direita",
     focusY: "De cima para baixo",
@@ -345,6 +346,9 @@ export const ptPT: Dict = {
     saved: "Guardado.",
     delete: "Eliminar imagem",
     deleteConfirm: "Eliminar esta imagem? Esta ação não pode ser anulada.",
+    useAsCover: "Usar como imagem principal",
+    useNamedAsCover: (name: string) => `Usar ${name} como imagem principal`,
+    coverPublicConfirm: "Este projeto está publicado. A imagem principal é pública. Continuar?",
     errors: {
       empty: "O ficheiro está vazio.",
       tooLarge: (mb: number) => `A imagem tem mais de ${mb} MB.`,
