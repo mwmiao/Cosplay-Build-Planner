@@ -324,6 +324,8 @@ export const en = {
     chooseFiles: "Choose images",
     noFile: "Nothing chosen",
     filesChosen: (n: number) => (n === 1 ? "1 image chosen" : `${n} images chosen`),
+    removeChosen: (name: string) => `Remove ${name}`,
+    dropHint: "or drop or paste pictures here",
     sending: (percent: number) => `Sending… ${percent}%`,
     processing: "Processing the images…",
     uploadFailed: "The upload didn't finish. Check your connection and try again.",

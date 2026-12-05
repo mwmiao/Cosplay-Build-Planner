@@ -325,6 +325,8 @@ export const ptPT: Dict = {
     chooseFiles: "Escolher imagens",
     noFile: "Nada escolhido",
     filesChosen: (n: number) => (n === 1 ? "1 imagem escolhida" : `${n} imagens escolhidas`),
+    removeChosen: (name: string) => `Remover ${name}`,
+    dropHint: "ou largue ou cole as fotos aqui",
     sending: (percent: number) => `A enviar… ${percent}%`,
     processing: "A processar as imagens…",
     uploadFailed: "O envio não terminou. Verifique a ligação e tente novamente.",

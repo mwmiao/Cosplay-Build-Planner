@@ -322,6 +322,65 @@ test("a guest's picked main picture stays readable", async ({ page }) => {
   expect(files.every((f) => f.endsWith(".enc"))).toBe(true);
 });
 
+test("chosen pictures can be reviewed, removed, dropped and pasted before uploading", async ({ page }) => {
+  await register(page, newUser("Uppreview"));
+  const projectId = await createProject(page, "Preview test");
+  await page.goto(`/projects/${projectId}/references`);
+  await page.waitForLoadState("networkidle");
+  const png = (name: string) => ({ name, mimeType: "image/png", buffer: PNG });
+  const input = page.getByLabel("Images");
+  const count = page.getByTestId("files-chosen");
+  const picks = page.getByTestId("pick");
+
+  await input.setInputFiles([png("one.png"), png("two.png")]);
+  await expect(picks).toHaveCount(2);
+  await expect(count).toHaveText("2 images chosen");
+  await page.getByRole("button", { name: "Remove one.png" }).click();
+  await expect(count).toHaveText("1 image chosen");
+  // Choosing again adds to the selection.
+  await input.setInputFiles(png("three.png"));
+  await expect(picks).toHaveCount(2);
+  await expect(count).toHaveText("2 images chosen");
+
+  // A failed upload keeps the selection.
+  await page.route("**/api/projects/*/references", (route) => route.abort());
+  await page.getByRole("button", { name: "Upload", exact: true }).click();
+  await expect(page.getByText("The upload didn't finish.")).toBeVisible();
+  await expect(picks).toHaveCount(2);
+  await page.unroute("**/api/projects/*/references");
+  await page.getByRole("button", { name: "Upload", exact: true }).click();
+  await expect(page).toHaveURL(/uploaded=2/, { timeout: 30_000 });
+  await expect(page.getByTestId("image-card")).toHaveCount(2);
+
+  // A file the server would refuse is explained and does not block the others.
+  await page.waitForLoadState("networkidle");
+  await page.getByText("Add images", { exact: true }).click();
+  await input.setInputFiles([png("good.png"), { name: "phone.heic", mimeType: "", buffer: PNG }]);
+  await expect(page.getByTestId("files-rejected")).toContainText("phone.heic: Unsupported image format. iPhone HEIC photos");
+  await expect(count).toHaveText("1 image chosen");
+
+  // Dropped and pasted pictures join the same selection.
+  const transfer = await page.evaluateHandle((bytes) => {
+    const data = new DataTransfer();
+    data.items.add(new File([new Uint8Array(bytes)], "dropped.png", { type: "image/png" }));
+    return data;
+  }, [...PNG]);
+  await page.getByTestId("drop-zone").dispatchEvent("drop", { dataTransfer: transfer });
+  await expect(count).toHaveText("2 images chosen");
+  await page.getByPlaceholder("e.g. Back of the armor").evaluate((el, bytes) => {
+    const data = new DataTransfer();
+    data.items.add(new File([new Uint8Array(bytes)], "pasted.png", { type: "image/png" }));
+    el.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+  }, [...PNG]);
+  await expect(count).toHaveText("3 images chosen");
+
+  await page.setViewportSize({ width: 320, height: 640 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await page.getByRole("button", { name: "Upload", exact: true }).click();
+  await expect(page).toHaveURL(/uploaded=3/, { timeout: 30_000 });
+  await expect(page.getByTestId("image-card")).toHaveCount(5);
+});
+
 test("part photos, in-app viewer and manual order for parts and images", async ({ page, browser }) => {
   await register(page, newUser("Parts"));
   const projectId = await createProject(page, "Order test");
