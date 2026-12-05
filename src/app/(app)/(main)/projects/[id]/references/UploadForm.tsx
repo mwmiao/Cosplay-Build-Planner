@@ -96,7 +96,15 @@ export function UploadForm({
     };
     xhr.onload = () => {
       if (xhr.status >= 400) return fail();
-      window.location.assign(`${xhr.responseURL}${ANCHORS[kind] ?? ""}`);
+      const next = new URL(`${xhr.responseURL}${ANCHORS[kind] ?? ""}`);
+      if (next.pathname + next.search !== window.location.pathname + window.location.search) {
+        window.location.assign(next);
+        return;
+      }
+      // Already at that address: going to it again would only jump to the
+      // anchor, leaving the form on "Uploading…", so load the page again.
+      window.history.replaceState(null, "", next);
+      window.location.reload();
     };
     xhr.onerror = () => fail();
     xhr.send(new FormData(form));

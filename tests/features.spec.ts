@@ -381,6 +381,26 @@ test("chosen pictures can be reviewed, removed, dropped and pasted before upload
   await expect(page.getByTestId("image-card")).toHaveCount(5);
 });
 
+test("a second upload from the address the first one landed on reloads the page", async ({ page }) => {
+  await register(page, newUser("Upagain"));
+  const projectId = await createProject(page, "Upload again");
+  await page.goto(`/projects/${projectId}/edit`);
+  await page.waitForLoadState("networkidle");
+  const choose = () => page.locator("input[name=images]").setInputFiles({ name: "cover.png", mimeType: "image/png", buffer: PNG });
+  await choose();
+  await page.getByRole("button", { name: "Upload main picture" }).click();
+  await expect(page).toHaveURL(/uploaded=1#cover/, { timeout: 30_000 });
+  await page.waitForLoadState("networkidle");
+  const first = await coverSrc(page);
+
+  await choose();
+  await page.getByRole("button", { name: "Replace main picture" }).click();
+  await expect(page.getByTestId("cover-preview")).not.toHaveAttribute("src", first, { timeout: 30_000 });
+  await expect(page.getByTestId("upload-progress")).toHaveCount(0);
+  await expect(page.getByTestId("files-chosen")).toHaveText("Nothing chosen");
+  await expect(page).toHaveURL(/uploaded=1#cover/);
+});
+
 test("part photos, in-app viewer and manual order for parts and images", async ({ page, browser }) => {
   await register(page, newUser("Parts"));
   const projectId = await createProject(page, "Order test");
