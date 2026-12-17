@@ -844,7 +844,7 @@ export const ptPT: Dict = {
 
   views: {
     sortBy: "Ordenar por",
-    sortPrefix: "Ordenar:",
+    sortPrefix: "Ordem:",
     layout: "Vista",
     grid: "Grelha",
     list: "Lista",

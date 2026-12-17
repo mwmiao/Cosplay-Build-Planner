@@ -49,7 +49,7 @@ export function ViewControls({
         id={`${cookie}-sort`}
         value={sort}
         onChange={(e) => go({ sort: e.target.value })}
-        className="input w-auto min-w-0 max-w-full py-1 pr-8 text-sm"
+        className="input w-auto min-w-0 max-w-full truncate py-1 pr-8 text-sm"
         data-testid="sort-select"
       >
         {options.map((o) => (
