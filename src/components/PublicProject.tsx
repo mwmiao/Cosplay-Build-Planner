@@ -151,7 +151,7 @@ export function PublicProject({
 
       <section aria-labelledby="public-items">
         <h2 id="public-items" className="section-title mb-2">
-          {C.items} <span className="text-sm font-normal text-zinc-600">({C.itemCount(s.items.length)})</span>
+          {C.items} <span className="text-sm font-normal text-zinc-600 dark:text-zinc-400">({C.itemCount(s.items.length)})</span>
         </h2>
         <ul className="space-y-2">
           {s.items.map((item, i) => (
@@ -160,7 +160,7 @@ export function PublicProject({
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-medium break-words">
                     {item.name}
-                    {item.quantity > 1 ? <span className="text-zinc-600"> ×{item.quantity}</span> : null}
+                    {item.quantity > 1 ? <span className="text-zinc-600 dark:text-zinc-400"> ×{item.quantity}</span> : null}
                   </span>
                   <StatusBadge status={item.status} label={t.status[item.status] ?? item.status} />
                 </div>

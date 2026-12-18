@@ -27,6 +27,7 @@ export const en = {
     errorTitle: "Something went wrong",
     errorText: "This page could not be loaded. Your data is safe. Try again, and if it keeps happening check that the server is running.",
     retry: "Try again",
+    filters: "Filters",
   },
 
   nav: {
@@ -202,6 +203,7 @@ export const en = {
       `No exchange rate for ${list} yet, so those planned costs aren't included. Rates refresh automatically when the NAS is online.`,
     notes: "Notes",
     parts: "Build parts",
+    groups: { buy: "Buy next", progress: "On the way and on the bench", done: "Finished" },
     exportBudget: "Export budget as CSV",
     addPart: "Add part",
     filterStatus: "Filter by status",

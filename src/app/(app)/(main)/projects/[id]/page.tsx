@@ -6,7 +6,7 @@ import { LightboxGroup, LightboxThumb } from "@/components/Lightbox";
 import { Sortable } from "@/components/Sortable";
 import { Timeline } from "@/components/Timeline";
 import { CheckIcon, DownloadIcon, ImageIcon, LinkIcon, PencilIcon, PlusIcon } from "@/components/Icons";
-import { EmptyState, ProgressBar, Stat, StatusBadge } from "@/components/ui";
+import { EmptyState, PartRail, ProgressBar, StatusBadge } from "@/components/ui";
 import { CATEGORIES, GUIDE_COOKIE, PART_STATUSES, categoryLabel, statusLabel } from "@/lib/constants";
 import { db } from "@/lib/db";
 import { getI18n } from "@/i18n/server";
@@ -40,6 +40,17 @@ function filterHref(projectId: string, current: Search, change: Search) {
   if (next.reorder) qs.set("reorder", next.reorder);
   const s = qs.toString();
   return `/projects/${projectId}${s ? `?${s}` : ""}#parts`;
+}
+
+/** One figure of the money summary. */
+function SummaryCell({ label, value, sub }: { label: string; value: React.ReactNode; sub: string }) {
+  return (
+    <div className="min-w-0 border-t border-zinc-300 px-4 py-1.5 even:border-l [&:nth-child(-n+2)]:border-t-0 dark:border-zinc-700">
+      <dt className="text-xs font-semibold">{label}</dt>
+      <dd className="break-words font-display text-2xl font-bold leading-tight tabular-nums">{value}</dd>
+      <dd className="text-xs leading-snug text-zinc-600 dark:text-zinc-400">{sub}</dd>
+    </div>
+  );
 }
 
 export default async function ProjectPage({
@@ -126,6 +137,38 @@ export default async function ProjectPage({
     { done: !!project.deadline, label: P.guide.deadline, href: `/projects/${project.id}/edit` },
   ];
   const showGuide = projectCount === 1 && !project.archivedAt && guide.some((g) => !g.done) && !(await cookies()).has(GUIDE_COOKIE);
+  // Above the parts while there are none, below them afterwards.
+  const guideCard = showGuide ? (
+    <section className="card mb-3 space-y-2" aria-labelledby="guide-title" data-testid="project-guide">
+      <h2 id="guide-title" className="font-semibold">
+        {P.guide.title}
+      </h2>
+      <ul className="space-y-1 text-sm">
+        {guide.map((g) => (
+          <li key={g.href} className="flex items-center gap-2">
+            <span aria-hidden="true">{g.done ? <CheckIcon className="h-4 w-4" /> : <span className="block h-4 w-4 border border-zinc-500" />}</span>
+            {g.done ? (
+              <span className="text-zinc-600 line-through dark:text-zinc-400">{g.label}</span>
+            ) : (
+              <Link href={g.href} className="link">
+                {g.label}
+              </Link>
+            )}
+          </li>
+        ))}
+      </ul>
+      <form action={dismissGuide}>
+        <SubmitButton className="btn-ghost min-h-9 px-0 text-sm" pendingText="…">
+          {P.guide.skip}
+        </SubmitButton>
+      </form>
+    </section>
+  ) : null;
+  const groups = [
+    { title: P.groups.buy, items: parts.filter((p) => p.status === "needed") },
+    { title: P.groups.progress, items: parts.filter((p) => ["ordered", "arrived", "building"].includes(p.status)) },
+    { title: P.groups.done, items: parts.filter((p) => p.status === "done") },
+  ].filter((g) => g.items.length > 0);
   return (
     <>
       {search.published ? (
@@ -155,11 +198,11 @@ export default async function ProjectPage({
       ) : null}
 
       <header className="mb-4">
-        <div className="flex items-start justify-between gap-3">
+        <div className="-mx-4 flex items-start justify-between gap-3 bg-brand-600 px-4 py-4 text-white md:mx-0">
           {cover ? (
             <div className="w-20 shrink-0 sm:w-28">
               <LightboxGroup images={lightboxImages([cover])}>
-                <LightboxThumb index={0} label={t.lightbox.open(project.characterName)} className="rounded-2xl shadow-sm">
+                <LightboxThumb index={0} label={t.lightbox.open(project.characterName)} className="!rounded-sm">
                   <img src={`/api/uploads/${cover.thumbPath}`} alt="" className="aspect-square w-full object-cover" data-testid="project-cover" />
                 </LightboxThumb>
               </LightboxGroup>
@@ -167,13 +210,11 @@ export default async function ProjectPage({
           ) : null}
           <div className="min-w-0 flex-1">
             <h1 className="page-title break-words">{project.characterName}</h1>
-            <p className="text-zinc-600 dark:text-zinc-400">
-              {[project.series, project.conventionName].filter(Boolean).join(" · ") || P.noSeries}
-            </p>
+            <p className="text-white">{[project.series, project.conventionName].filter(Boolean).join(" · ") || P.noSeries}</p>
             {project.copiedFromTitle && project.copiedFromCreator ? (
-              <p className="text-xs text-zinc-600 dark:text-zinc-400" data-testid="attribution">
+              <p className="text-xs text-white" data-testid="attribution">
                 {project.copiedFromPublicationId ? (
-                  <Link href={`/community/${project.copiedFromPublicationId}`} className="link">
+                  <Link href={`/community/${project.copiedFromPublicationId}`} className="font-medium text-white underline underline-offset-2">
                     {C.basedOn(project.copiedFromTitle, project.copiedFromCreator)}
                   </Link>
                 ) : (
@@ -182,7 +223,7 @@ export default async function ProjectPage({
               </p>
             ) : null}
           </div>
-          <Link href={`/projects/${project.id}/edit`} className="btn-secondary shrink-0" aria-label={P.editProject}>
+          <Link href={`/projects/${project.id}/edit`} className="btn shrink-0 border border-white text-white underline underline-offset-2 hover:bg-brand-700" aria-label={P.editProject}>
             <PencilIcon className="h-5 w-5" />
             <span className="hidden sm:inline">{t.common.edit}</span>
           </Link>
@@ -196,6 +237,82 @@ export default async function ProjectPage({
         </div>
       </header>
 
+      <section aria-labelledby="budget-title" className="mb-4">
+        <h2 id="budget-title" className="sr-only">
+          {P.budgetIn(base)}
+        </h2>
+        <div role="group" aria-label={P.summary} className="-mx-4 border-b border-zinc-900 dark:border-zinc-200 md:mx-0">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 bg-accent-500 px-4 py-2 text-zinc-950">
+            <p className={`font-display text-3xl font-bold uppercase leading-none ${days !== null && days < 14 && days >= 0 ? "underline decoration-2" : ""}`}>
+              {daysLabel(days, t)}
+            </p>
+            <p className="text-sm">
+              {P.deadline} · {f.date(project.deadline)}
+            </p>
+          </div>
+          <dl className="grid grid-cols-2">
+            <SummaryCell label={P.paid} value={f.money(stats.paid, base)} sub={P.payments(stats.paidCount)} />
+            <SummaryCell
+              label={P.planned}
+              value={`${stats.plannedConverted ? "≈ " : ""}${f.money(stats.planned, base)}`}
+              sub={stats.plannedConverted ? P.stillToPayRates : P.stillToPay}
+            />
+            {stats.budget === null ? null : (
+              <>
+                <SummaryCell
+                  label={P.budgetLeft}
+                  value={stats.remaining === null ? "—" : f.money(stats.remaining, base)}
+                  sub={P.budgetMinusPaid(f.money(stats.budget, base))}
+                />
+                <SummaryCell
+                  label={over ? P.overBudget : P.underBudget}
+                  value={
+                    stats.overUnder === null ? (
+                      "—"
+                    ) : (
+                      <span className={over ? "text-red-600 dark:text-red-400" : "text-green-700 dark:text-green-400"}>
+                        {stats.plannedConverted ? "≈ " : ""}
+                        {f.money(Math.abs(stats.overUnder), base)}
+                      </span>
+                    )
+                  }
+                  sub={P.ifPlannedHolds(f.money(stats.projected, base))}
+                />
+              </>
+            )}
+          </dl>
+          {stats.budget === null ? (
+            <Link
+              href={`/projects/${project.id}/edit`}
+              className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 border-t border-zinc-300 px-4 py-2 text-sm hover:bg-zinc-200 dark:border-zinc-700 dark:hover:bg-zinc-800"
+              data-testid="set-budget"
+            >
+              <span className="text-zinc-600 dark:text-zinc-400">{P.noBudget}</span>
+              <span className="link font-semibold">{P.setBudget}</span>
+            </Link>
+          ) : null}
+          <dl className="space-y-0.5 border-t border-zinc-300 px-4 py-1.5 text-xs dark:border-zinc-700">
+            <div className="flex flex-wrap items-baseline gap-x-2">
+              <dt className="text-zinc-600 dark:text-zinc-400">{P.startDate}</dt>
+              <dd className="text-sm font-semibold tabular-nums">{project.startDate ? f.date(project.startDate) : P.noStart}</dd>
+              <dd className="text-zinc-600 dark:text-zinc-400">
+                {startDays === null ? P.startHint : startDays > 0 ? P.startsIn(startDays) : startDays === 0 ? P.startsToday : P.startedAgo(-startDays)}
+              </dd>
+            </div>
+            <div className="flex flex-wrap items-baseline gap-x-2">
+              <dt className="text-zinc-600 dark:text-zinc-400">{P.partsDone}</dt>
+              <dd className="text-sm font-semibold tabular-nums">{`${stats.done} / ${stats.count}`}</dd>
+              <dd className="text-zinc-600 dark:text-zinc-400">{P.percentComplete(stats.completion)}</dd>
+            </div>
+          </dl>
+        </div>
+        {stats.missingRates.length ? (
+          <p role="alert" className="mt-1 text-sm text-amber-700 dark:text-amber-400">
+            {P.missingRates(stats.missingRates.join(", "))}
+          </p>
+        ) : null}
+      </section>
+
       {linkedEvents.map(({ event }) => {
         const left = daysUntil(event.startDate);
         return (
@@ -206,104 +323,7 @@ export default async function ProjectPage({
         );
       })}
 
-      {showGuide ? (
-        <section className="card mb-3 space-y-2" aria-labelledby="guide-title" data-testid="project-guide">
-          <h2 id="guide-title" className="font-semibold">
-            {P.guide.title}
-          </h2>
-          <ul className="space-y-1 text-sm">
-            {guide.map((g) => (
-              <li key={g.href} className="flex items-center gap-2">
-                <span aria-hidden="true">{g.done ? "✓" : "○"}</span>
-                {g.done ? (
-                  <span className="text-zinc-600 line-through dark:text-zinc-400">{g.label}</span>
-                ) : (
-                  <Link href={g.href} className="link">
-                    {g.label}
-                  </Link>
-                )}
-              </li>
-            ))}
-          </ul>
-          <form action={dismissGuide}>
-            <SubmitButton className="btn-ghost min-h-9 px-0 text-sm" pendingText="…">
-              {P.guide.skip}
-            </SubmitButton>
-          </form>
-        </section>
-      ) : null}
-
-      <section aria-label={P.summary} className="mb-3 grid grid-cols-3 gap-2 sm:gap-3">
-        <Stat
-          label={P.startDate}
-          value={project.startDate ? f.date(project.startDate) : P.noStart}
-          sub={startDays === null ? P.startHint : startDays > 0 ? P.startsIn(startDays) : startDays === 0 ? P.startsToday : P.startedAgo(-startDays)}
-        />
-        <Stat
-          label={P.deadline}
-          value={<span className={days !== null && days < 14 && days >= 0 ? "text-amber-600 dark:text-amber-400" : ""}>{daysLabel(days, t)}</span>}
-          sub={f.date(project.deadline)}
-        />
-        <Stat label={P.partsDone} value={`${stats.done} / ${stats.count}`} sub={P.percentComplete(stats.completion)} />
-      </section>
-
-      <section aria-labelledby="budget-title" className="mb-6">
-        <h2 id="budget-title" className="sr-only">
-          {P.budgetIn(base)}
-        </h2>
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Stat label={P.paid} value={f.money(stats.paid, base)} sub={P.payments(stats.paidCount)} />
-          <Stat
-            label={P.planned}
-            value={`${stats.plannedConverted ? "≈ " : ""}${f.money(stats.planned, base)}`}
-            sub={stats.plannedConverted ? P.stillToPayRates : P.stillToPay}
-          />
-          {stats.budget === null ? (
-            <Link href={`/projects/${project.id}/edit`} className="card col-span-2 flex flex-col justify-center p-3 hover:border-brand-300" data-testid="set-budget">
-              <span className="text-xs font-medium uppercase tracking-wide text-zinc-600 dark:text-zinc-400">{P.noBudget}</span>
-              <span className="link mt-1 font-semibold">{P.setBudget}</span>
-            </Link>
-          ) : (
-            <>
-          <Stat
-            label={P.budgetLeft}
-            value={stats.remaining === null ? "—" : f.money(stats.remaining, base)}
-            sub={stats.budget === null ? P.noBudget : P.budgetMinusPaid(f.money(stats.budget, base))}
-          />
-          <Stat
-            label={over ? P.overBudget : P.underBudget}
-            value={
-              stats.overUnder === null ? (
-                "—"
-              ) : (
-                <span className={over ? "text-red-600 dark:text-red-400" : "text-green-700 dark:text-green-400"}>
-                  {stats.plannedConverted ? "≈ " : ""}
-                  {f.money(Math.abs(stats.overUnder), base)}
-                </span>
-              )
-            }
-            sub={P.ifPlannedHolds(f.money(stats.projected, base))}
-          />
-            </>
-          )}
-        </div>
-        <p className="hint mt-2">
-          {P.totalsNote(base)}
-          {stats.plannedConverted && ctx.rates.rateDate ? P.plannedRatesNote(ctx.rates.rateDate) : ""}
-        </p>
-        {stats.missingRates.length ? (
-          <p role="alert" className="mt-1 text-sm text-amber-700 dark:text-amber-400">
-            {P.missingRates(stats.missingRates.join(", "))}
-          </p>
-        ) : null}
-      </section>
-
-      {project.notes ? (
-        <section className="card mb-6">
-          <h2 className="mb-1 text-sm font-semibold text-zinc-600 dark:text-zinc-400">{P.notes}</h2>
-          <p className="whitespace-pre-wrap text-sm">{project.notes}</p>
-        </section>
-      ) : null}
+      {allParts.length === 0 ? guideCard : null}
 
       <section id="parts" aria-labelledby="parts-title" className="mb-8 scroll-mt-4">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
@@ -326,30 +346,33 @@ export default async function ProjectPage({
         </div>
 
         {allParts.length > 0 ? (
-          <div className="mb-3 space-y-2">
-            <div className="chip-row" role="group" aria-label={P.filterStatus}>
-              <Link href={filterHref(project.id, filter, { status: undefined })} className={!filter.status ? "chip-on" : "chip-off"}>
-                {P.allStatuses}
-              </Link>
-              {PART_STATUSES.map((s) => (
-                <Link key={s} href={filterHref(project.id, filter, { status: s })} className={filter.status === s ? "chip-on" : "chip-off"}>
-                  {statusLabel(s, t)} ({allParts.filter((p) => p.status === s).length})
+          <details className="mb-3 border-b border-zinc-300 dark:border-zinc-700" open={!!(filter.status || filter.category)}>
+            <summary className="expander">{t.common.filters}</summary>
+            <div className="space-y-2 pb-3">
+              <div className="chip-row" role="group" aria-label={P.filterStatus}>
+                <Link href={filterHref(project.id, filter, { status: undefined })} className={!filter.status ? "chip-on" : "chip-off"}>
+                  {P.allStatuses}
                 </Link>
-              ))}
-            </div>
-            {usedCategories.length > 1 ? (
-              <div className="chip-row" role="group" aria-label={P.filterCategory}>
-                <Link href={filterHref(project.id, filter, { category: undefined })} className={!filter.category ? "chip-on" : "chip-off"}>
-                  {P.allCategories}
-                </Link>
-                {usedCategories.map((c) => (
-                  <Link key={c} href={filterHref(project.id, filter, { category: c })} className={filter.category === c ? "chip-on" : "chip-off"}>
-                    {categoryLabel(c, t)}
+                {PART_STATUSES.map((s) => (
+                  <Link key={s} href={filterHref(project.id, filter, { status: s })} className={filter.status === s ? "chip-on" : "chip-off"}>
+                    {statusLabel(s, t)} ({allParts.filter((p) => p.status === s).length})
                   </Link>
                 ))}
               </div>
-            ) : null}
-          </div>
+              {usedCategories.length > 1 ? (
+                <div className="chip-row" role="group" aria-label={P.filterCategory}>
+                  <Link href={filterHref(project.id, filter, { category: undefined })} className={!filter.category ? "chip-on" : "chip-off"}>
+                    {P.allCategories}
+                  </Link>
+                  {usedCategories.map((c) => (
+                    <Link key={c} href={filterHref(project.id, filter, { category: c })} className={filter.category === c ? "chip-on" : "chip-off"}>
+                      {categoryLabel(c, t)}
+                    </Link>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          </details>
         ) : null}
 
         {allParts.length === 0 ? (
@@ -387,79 +410,103 @@ export default async function ProjectPage({
             }))}
           />
         ) : (
-          <ul className="space-y-2">
-            {parts.map((part) => {
-              const done = part.status === "done";
-              const site = hostname(part.url);
-              return (
-                <li key={part.id} className="card flex items-center gap-3 p-3">
-                  <form action={togglePartDone.bind(null, project.id, part.id)}>
-                    <PendingButton
-                      aria-pressed={done}
-                      aria-label={done ? P.markNotDone(part.name) : P.markDone(part.name)}
-                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 transition-colors disabled:opacity-60 ${
-                        done
-                          ? "border-green-600 bg-green-600 text-white ring-2 ring-inset ring-white/50 dark:ring-black/20"
-                          : "border-dashed border-zinc-400 text-transparent hover:border-solid hover:border-green-600 hover:text-green-600 dark:border-zinc-500"
-                      }`}
-                    >
-                      <CheckIcon className="h-5 w-5" />
-                    </PendingButton>
-                  </form>
-                  {partThumb.get(part.id) ? (
-                    <Link href={`/projects/${project.id}/parts/${part.id}/edit#photos`} className="shrink-0" tabIndex={-1} aria-hidden="true">
-                      <img decoding="async" src={`/api/uploads/${partThumb.get(part.id)}`} alt="" loading="lazy" className="h-12 w-12 rounded-xl object-cover" />
-                    </Link>
-                  ) : null}
-                  <Link href={`/projects/${project.id}/parts/${part.id}/edit`} className="min-w-0 flex-1 py-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className={`font-medium ${done ? "text-zinc-500 line-through dark:text-zinc-400" : ""}`}>
-                        {part.name}
-                        {part.quantity > 1 ? <span className="text-zinc-600"> ×{part.quantity}</span> : null}
-                      </span>
-                      <StatusBadge status={part.status} label={statusLabel(part.status, t)} />
-                    </div>
-                    <div className="mt-0.5 flex flex-wrap gap-x-3 text-xs text-zinc-600 dark:text-zinc-400">
-                      <span>{categoryLabel(part.category, t)}</span>
-                      {part.supplier || site ? <span>{part.supplier ?? site}</span> : null}
-                      {(() => {
-                        const cur = part.currency ?? base;
-                        if (part.paidAt && part.paidBaseCents !== null) {
-                          const original = part.actualCostCents === null ? null : part.actualCostCents * part.quantity;
-                          return (
-                            <span className="tabular-nums font-medium text-green-700 dark:text-green-400">
-                              {P.paidAmount(f.money(part.paidBaseCents, base))}
-                              {cur !== base ? ` (${f.money(original, cur)})` : ""} · {f.date(part.paidAt)}
-                            </span>
-                          );
-                        }
-                        const each = part.actualCostCents ?? part.estimatedCostCents;
-                        if (each === null) return <span>{P.noCost}</span>;
-                        return (
-                          <span className="tabular-nums">
-                            {(part.actualCostCents !== null ? P.toPay : P.estimate)(f.money(each * part.quantity, cur))}
+          <div className="space-y-6">
+            {groups.map((group) => (
+              <section key={group.title} aria-label={group.title}>
+                <h3 className="group-head">
+                  <span>{group.title}</span>
+                  <span>{group.items.length}</span>
+                </h3>
+                <ul className="sheet">
+                  {group.items.map((part) => {
+                    const done = part.status === "done";
+                    const site = hostname(part.url);
+                    return (
+                      <li key={part.id} className="sheet-row">
+                        <form action={togglePartDone.bind(null, project.id, part.id)}>
+                          <PendingButton
+                            aria-pressed={done}
+                            aria-label={done ? P.markNotDone(part.name) : P.markDone(part.name)}
+                            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-sm border-2 transition-colors disabled:opacity-60 ${
+                              done
+                                ? "border-green-600 bg-green-600 text-white ring-2 ring-inset ring-white/50 dark:ring-black/20"
+                                : "border-zinc-900 text-transparent hover:border-green-600 hover:text-green-600 dark:border-zinc-300"
+                            }`}
+                          >
+                            <CheckIcon className="h-5 w-5" />
+                          </PendingButton>
+                        </form>
+                        {partThumb.get(part.id) ? (
+                          <Link href={`/projects/${project.id}/parts/${part.id}/edit#photos`} className="shrink-0" tabIndex={-1} aria-hidden="true">
+                            <img decoding="async" src={`/api/uploads/${partThumb.get(part.id)}`} alt="" loading="lazy" className="h-12 w-12 rounded-sm object-cover" />
+                          </Link>
+                        ) : null}
+                        <Link href={`/projects/${project.id}/parts/${part.id}/edit`} className="min-w-0 flex-1 break-words py-1">
+                          <span className={`block font-medium ${done ? "text-zinc-500 line-through dark:text-zinc-400" : ""}`}>
+                            {part.name}
+                            {part.quantity > 1 ? <span className="text-zinc-600 dark:text-zinc-400"> ×{part.quantity}</span> : null}
                           </span>
-                        );
-                      })()}
-                    </div>
-                  </Link>
-                  {part.url ? (
-                    <a
-                      href={part.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-ghost h-11 w-11 shrink-0 px-0"
-                      aria-label={P.openLink(part.name)}
-                    >
-                      <LinkIcon className="h-5 w-5" />
-                    </a>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ul>
+                          <div className="mt-0.5 flex flex-wrap gap-x-3 text-xs text-zinc-600 dark:text-zinc-400 [&>span]:min-w-0">
+                            <span>{statusLabel(part.status, t)}</span>
+                            <span>{categoryLabel(part.category, t)}</span>
+                            {part.supplier || site ? <span>{part.supplier ?? site}</span> : null}
+                            {(() => {
+                              const cur = part.currency ?? base;
+                              if (part.paidAt && part.paidBaseCents !== null) {
+                                const original = part.actualCostCents === null ? null : part.actualCostCents * part.quantity;
+                                return (
+                                  <span className="tabular-nums text-green-700 dark:text-green-400">
+                                    {P.paidAmount(f.money(part.paidBaseCents, base))}
+                                    {cur !== base ? ` (${f.money(original, cur)})` : ""} · {f.date(part.paidAt)}
+                                  </span>
+                                );
+                              }
+                              const each = part.actualCostCents ?? part.estimatedCostCents;
+                              if (each === null) return <span>{P.noCost}</span>;
+                              return (
+                                <span className="tabular-nums">
+                                  {(part.actualCostCents !== null ? P.toPay : P.estimate)(f.money(each * part.quantity, cur))}
+                                </span>
+                              );
+                            })()}
+                          </div>
+                          <span className="mt-1.5 flex">
+                            <PartRail status={part.status} />
+                          </span>
+                        </Link>
+                        {part.url ? (
+                          <a
+                            href={part.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn-ghost h-11 w-11 shrink-0 px-0"
+                            aria-label={P.openLink(part.name)}
+                          >
+                            <LinkIcon className="h-5 w-5" />
+                          </a>
+                        ) : null}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ))}
+          </div>
         )}
+        <p className="hint mt-3">
+          {P.totalsNote(base)}
+          {stats.plannedConverted && ctx.rates.rateDate ? P.plannedRatesNote(ctx.rates.rateDate) : ""}
+        </p>
       </section>
+
+      {allParts.length > 0 ? guideCard : null}
+
+      {project.notes ? (
+        <section className="card mb-6">
+          <h2 className="mb-1 text-sm font-semibold text-zinc-600 dark:text-zinc-400">{P.notes}</h2>
+          <p className="whitespace-pre-wrap text-sm">{project.notes}</p>
+        </section>
+      ) : null}
 
       <section aria-labelledby="refs-title" className="mb-8">
         <div className="mb-3 flex items-center justify-between gap-3">
@@ -494,7 +541,7 @@ export default async function ProjectPage({
 
       <section id="progress" aria-labelledby="progress-title" className="mb-8 scroll-mt-4">
         <h2 id="progress-title" className="section-title mb-1">
-          {P.progress} {progress.length ? <span className="text-sm font-normal text-zinc-600">({progress.length})</span> : null}
+          {P.progress} {progress.length ? <span className="text-sm font-normal text-zinc-600 dark:text-zinc-400">({progress.length})</span> : null}
         </h2>
         <p className="hint mb-3">{P.progressHint}</p>
         {progress.length ? (

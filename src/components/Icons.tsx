@@ -51,6 +51,11 @@ export const CheckIcon = (p: Props) => (
     <path d="M20 6 9 17l-5-5" />
   </Svg>
 );
+export const HeartIcon = (p: Props) => (
+  <Svg {...p}>
+    <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
+  </Svg>
+);
 export const PencilIcon = (p: Props) => (
   <Svg {...p}>
     <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />

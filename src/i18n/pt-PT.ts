@@ -27,6 +27,7 @@ export const ptPT: Dict = {
     errorTitle: "Algo correu mal",
     errorText: "Não foi possível carregar esta página. Os seus dados estão seguros. Tente novamente e, se continuar, confirme que o servidor está a funcionar.",
     retry: "Tentar novamente",
+    filters: "Filtros",
   },
 
   nav: {
@@ -204,6 +205,7 @@ export const ptPT: Dict = {
       `Ainda não há taxa de câmbio para ${list}, por isso esses custos previstos não estão incluídos. As taxas são atualizadas automaticamente quando o NAS tem ligação à Internet.`,
     notes: "Notas",
     parts: "Peças",
+    groups: { buy: "Comprar a seguir", progress: "A caminho e em construção", done: "Terminadas" },
     exportBudget: "Exportar orçamento em CSV",
     addPart: "Adicionar peça",
     filterStatus: "Filtrar por estado",

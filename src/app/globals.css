@@ -15,29 +15,6 @@
   body {
     @apply bg-zinc-50 text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100;
   }
-  /* Backdrop: a cutting-mat grid (fine lines every 24px, stronger every 120px) with a
-     warm vignette. A fixed layer (not background-attachment: fixed) so it also stays put on iOS. */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background:
-      radial-gradient(70rem 44rem at 0% 0%, rgb(226 105 63 / 0.08), transparent 60%),
-      linear-gradient(to right, rgb(69 62 48 / 0.09) 1px, transparent 1px) 0 0 / 120px 120px,
-      linear-gradient(to bottom, rgb(69 62 48 / 0.09) 1px, transparent 1px) 0 0 / 120px 120px,
-      linear-gradient(to right, rgb(69 62 48 / 0.045) 1px, transparent 1px) 0 0 / 24px 24px,
-      linear-gradient(to bottom, rgb(69 62 48 / 0.045) 1px, transparent 1px) 0 0 / 24px 24px;
-  }
-  .dark body::before {
-    background:
-      radial-gradient(70rem 44rem at 0% 0%, rgb(226 105 63 / 0.1), transparent 60%),
-      linear-gradient(to right, rgb(251 247 239 / 0.07) 1px, transparent 1px) 0 0 / 120px 120px,
-      linear-gradient(to bottom, rgb(251 247 239 / 0.07) 1px, transparent 1px) 0 0 / 120px 120px,
-      linear-gradient(to right, rgb(251 247 239 / 0.035) 1px, transparent 1px) 0 0 / 24px 24px,
-      linear-gradient(to bottom, rgb(251 247 239 / 0.035) 1px, transparent 1px) 0 0 / 24px 24px;
-  }
   :focus-visible {
     @apply outline-none ring-2 ring-brand-500 ring-offset-2 ring-offset-zinc-50 dark:ring-offset-zinc-950;
   }
@@ -54,7 +31,7 @@
   .expander::after {
     content: "+";
     content: "+" / ""; /* decorative: not read out by screen readers */
-    @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-50 text-xl font-normal leading-none text-brand-700 transition-transform dark:bg-brand-900/40 dark:text-brand-200;
+    @apply flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-accent-500 text-xl font-normal leading-none text-zinc-950 transition-transform;
   }
   details[open] > .expander::after {
     transform: rotate(45deg);
@@ -70,28 +47,16 @@
     }
   }
   .card {
-    @apply relative rounded-xl border border-zinc-300/80 bg-white/85 p-4 shadow-sm shadow-zinc-900/5 backdrop-blur-sm dark:border-zinc-700/80 dark:bg-zinc-900/85 dark:shadow-black/30;
-  }
-  /* The hem: a dashed line inset from the edge. Purely decorative; never intercepts taps. */
-  .card::after {
-    content: "";
-    position: absolute;
-    inset: 4px;
-    border-radius: 0.5rem;
-    border: 1.5px dashed rgb(168 156 130 / 0.55);
-    pointer-events: none;
-  }
-  .dark .card::after {
-    border-color: rgb(168 156 130 / 0.3);
+    @apply rounded-sm border border-zinc-300 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-900;
   }
   .btn {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-[background-color,transform,box-shadow] disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-sm px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
   }
   .btn-primary {
-    @apply btn bg-brand-600 text-white shadow-[0_2px_0_0_theme(colors.brand.900)] hover:bg-brand-700 active:translate-y-px active:shadow-[0_1px_0_0_theme(colors.brand.900)];
+    @apply btn bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800;
   }
   .btn-secondary {
-    @apply btn border border-zinc-300 bg-white text-zinc-800 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800 shadow-[0_2px_0_0_theme(colors.zinc.300)] dark:shadow-[0_2px_0_0_theme(colors.zinc.700)] active:translate-y-px;
+    @apply btn border border-zinc-900 bg-transparent text-zinc-900 hover:bg-zinc-200 dark:border-zinc-300 dark:text-zinc-100 dark:hover:bg-zinc-800;
   }
   .btn-danger {
     @apply btn border border-red-300 bg-white text-red-700 hover:bg-red-50 dark:border-red-900 dark:bg-zinc-900 dark:text-red-400 dark:hover:bg-red-950;
@@ -103,7 +68,7 @@
     @apply mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300;
   }
   .input {
-    @apply block min-h-11 w-full rounded-lg border border-zinc-400 bg-white px-3 py-2 text-base text-zinc-900 placeholder:text-zinc-500 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-400;
+    @apply block min-h-11 w-full rounded-sm border border-zinc-500 bg-white px-3 py-2 text-base text-zinc-900 placeholder:text-zinc-500 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30 dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-400;
   }
   .input[aria-invalid="true"] {
     @apply border-red-500 focus:ring-red-500/30;
@@ -115,7 +80,7 @@
     @apply mt-1 text-xs text-zinc-600 dark:text-zinc-400;
   }
   .chip {
-    @apply inline-flex min-h-9 shrink-0 items-center rounded-md border px-3 text-sm font-medium transition-colors;
+    @apply inline-flex min-h-11 shrink-0 items-center rounded-sm border px-3 text-sm font-medium transition-colors;
   }
   .chip-off {
     @apply chip border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800;
@@ -124,39 +89,31 @@
     @apply chip border-brand-600 bg-brand-600 text-white;
   }
   .page-title {
-    @apply font-display text-3xl font-semibold tracking-tight;
+    @apply font-display text-4xl font-bold uppercase leading-none;
   }
   .section-title {
-    @apply font-display text-xl font-semibold;
+    @apply font-display text-2xl font-bold uppercase leading-none;
   }
-  /* Tape-measure track: cream tape with a ruler tick every 8px along the bottom edge. */
+  /* Progress track. */
   .tape {
-    background-color: theme(colors.zinc.200);
-    background-image: repeating-linear-gradient(to right, rgb(69 62 48 / 0.35) 0 1px, transparent 1px 8px);
-    background-size: 100% 40%;
-    background-position: left bottom;
-    background-repeat: no-repeat;
+    @apply bg-zinc-200 dark:bg-zinc-800;
   }
-  .dark .tape {
-    background-color: theme(colors.zinc.800);
-    background-image: repeating-linear-gradient(to right, rgb(251 247 239 / 0.3) 0 1px, transparent 1px 8px);
-  }
-  /* Fabric swatch for projects without a cover photo: indigo twill weave. */
+  /* Flat block for projects without a cover photo. Text colour is forced over the element's own utilities. */
   .swatch {
-    background-color: theme(colors.brand.100);
-    background-image:
-      repeating-linear-gradient(45deg, rgb(56 82 154 / 0.14) 0 2px, transparent 2px 6px),
-      repeating-linear-gradient(-45deg, rgb(56 82 154 / 0.08) 0 2px, transparent 2px 6px);
-  }
-  .dark .swatch {
-    background-color: theme(colors.brand.900);
-    background-image:
-      repeating-linear-gradient(45deg, rgb(195 208 236 / 0.12) 0 2px, transparent 2px 6px),
-      repeating-linear-gradient(-45deg, rgb(195 208 236 / 0.06) 0 2px, transparent 2px 6px);
+    @apply bg-zinc-900 !text-zinc-50 dark:bg-zinc-100 dark:!text-zinc-900;
   }
   .link {
     @apply font-medium text-brand-700 underline-offset-2 hover:underline dark:text-brand-400;
   }
+  /* Ruled list: a heavy rule on top, hairlines between rows. */
+  .sheet { @apply border-t-2 border-zinc-900 dark:border-zinc-200; }
+  .sheet-row { @apply flex items-center gap-3 border-b border-zinc-300 py-3 dark:border-zinc-700; }
+  .group-head { @apply mb-0 mt-1 flex items-baseline justify-between gap-3 pb-1 font-display text-xl font-bold uppercase leading-none; }
+  /* Five steps of a part's life. Decorative: the status word is always printed beside it. */
+  .rail { @apply flex shrink-0 gap-0.5; }
+  .rail > i { @apply block h-4 w-2 border border-zinc-500; }
+  .rail > i[data-on] { @apply border-brand-600 bg-brand-600 dark:border-brand-400 dark:bg-brand-400; }
+  .rail[data-done] > i { @apply border-zinc-900 bg-zinc-900 dark:border-zinc-100 dark:bg-zinc-100; }
 }
 
 /* Space for the mobile bottom nav + iOS home indicator */

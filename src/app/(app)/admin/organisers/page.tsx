@@ -65,7 +65,7 @@ export default async function OrganisersPage() {
         </p>
 
         {sources.length === 0 ? (
-          <p className="card mb-4 text-sm text-zinc-600">{S.none}</p>
+          <p className="card mb-4 text-sm text-zinc-600 dark:text-zinc-400">{S.none}</p>
         ) : (
           <ul className="mb-4 space-y-2" data-testid="instagram-sources">
             {sources.map((s) => {
@@ -77,7 +77,7 @@ export default async function OrganisersPage() {
                     <a href={`https://www.instagram.com/${s.username}/`} target="_blank" rel="noopener noreferrer" className="font-semibold">
                       @{s.username}
                     </a>
-                    {s.displayName ? <span className="text-sm text-zinc-600">{s.displayName}</span> : null}
+                    {s.displayName ? <span className="text-sm text-zinc-600 dark:text-zinc-400">{s.displayName}</span> : null}
                     <span
                       data-testid="source-status"
                       className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
@@ -90,7 +90,7 @@ export default async function OrganisersPage() {
                     >
                       {(S.status as Record<string, string>)[status]}
                     </span>
-                    {s.active ? null : <span className="rounded-full bg-zinc-100 px-2 text-[11px] font-semibold text-zinc-600 dark:bg-zinc-800">{O.paused}</span>}
+                    {s.active ? null : <span className="rounded-full bg-zinc-100 px-2 text-[11px] font-semibold text-zinc-600 dark:text-zinc-400 dark:bg-zinc-800">{O.paused}</span>}
                   </div>
                   <dl className="grid grid-cols-[auto_1fr] gap-x-3 text-xs text-zinc-600 dark:text-zinc-300">
                     <dt className="font-medium">{S.provider}</dt>
@@ -152,7 +152,7 @@ export default async function OrganisersPage() {
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-semibold">{o.name}</span>
-                  {o.active ? null : <span className="rounded-full bg-zinc-100 px-2 text-[11px] font-semibold text-zinc-600 dark:bg-zinc-800">{O.paused}</span>}
+                  {o.active ? null : <span className="rounded-full bg-zinc-100 px-2 text-[11px] font-semibold text-zinc-600 dark:text-zinc-400 dark:bg-zinc-800">{O.paused}</span>}
                 </div>
                 <p className="text-sm text-zinc-600 dark:text-zinc-400">{[o.city, o.usualVenue].filter(Boolean).join(" · ") || "—"}</p>
               </div>

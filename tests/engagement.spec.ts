@@ -198,6 +198,7 @@ test("upload form and event filters", async ({ page }) => {
   try {
     await ready(page, "/events");
     const count = await page.getByTestId("event").count();
+    await page.getByText("Filters", { exact: true }).click();
     await page.getByRole("group", { name: "Filter by type" }).getByRole("link", { name: "Gaming" }).click();
     await expect(page).toHaveURL(/type=gaming/);
     await expect(page.getByTestId("awaiting")).toHaveCount(0);
@@ -205,6 +206,7 @@ test("upload form and event filters", async ({ page }) => {
     expect(gaming).toBeGreaterThan(0);
     expect(gaming).toBeLessThan(count);
     await ready(page, "/events");
+    await page.getByText("Filters", { exact: true }).click();
     const month = page.getByRole("group", { name: "Filter by month" }).getByRole("link").nth(1);
     await month.click();
     await expect(page).toHaveURL(/month=\d{4}-\d{2}/);

@@ -130,7 +130,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
                 />
               ) : (
                 <div
-                  className={`flex shrink-0 items-center justify-center bg-gradient-to-br from-brand-100 to-accent-100 font-bold text-brand-700 dark:from-brand-900/60 dark:to-accent-700/30 dark:text-brand-200 ${
+                  className={`flex shrink-0 items-center justify-center swatch font-display font-bold ${
                     view === "grid" ? "aspect-[4/3] w-full text-4xl" : "h-24 w-24 rounded-xl text-2xl"
                   }`}
                 >
@@ -194,7 +194,7 @@ export default async function CommunityPage({ searchParams }: { searchParams: Pr
               ) : (
                 <span />
               )}
-              <span className="text-sm text-zinc-600">{C.pageOf(page, result.pages)}</span>
+              <span className="text-sm text-zinc-600 dark:text-zinc-400">{C.pageOf(page, result.pages)}</span>
               {page < result.pages ? (
                 <Link href={href({ page: page + 1 })} className="btn-secondary" rel="next">
                   {C.next}
