@@ -162,7 +162,8 @@ test("monitor: test feed stores nothing; check creates a pending event + notific
   const update = a.getByTestId("event-update").filter({ hasText: "QUIMERA TEST MARKET" });
   await expect(update).toContainText("10h–22h");
   await update.getByRole("button", { name: "Apply change" }).click();
-  await expect(update).toHaveCount(0); // applied before the visitor loads Events
+  // Wait until it's saved (the update leaves the queue) before looking at the public page.
+  await expect(update).toHaveCount(0);
   await page.goto("/events");
   await expect(page.getByTestId("event").filter({ hasText: "QUIMERA TEST MARKET" })).toContainText("10h–22h");
   await admin.context.close();
