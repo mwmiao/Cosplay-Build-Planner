@@ -1,5 +1,12 @@
 import { type Browser, type Page, expect, test } from "@playwright/test";
+import { PrismaClient } from "@prisma/client";
 import { PNG, asNewPerson, createProject, newUser, register } from "./helpers";
+
+/** UTC midnight `days` from today: event dates are calendar days. */
+function daysFromNow(days: number) {
+  const d = new Date();
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + days));
+}
 
 // 1.9.0: saved projects, reactions, "I'm going", creator pages, search, the
 // first-project guide and the form/filter polish.
@@ -179,26 +186,40 @@ test("upload form and event filters", async ({ page }) => {
   await expect(page).toHaveURL(/uploaded=1/, { timeout: 30_000 });
   await expect(page.getByTestId("image-card")).toHaveCount(1);
 
-  await ready(page, "/events");
-  const count = await page.getByTestId("event").count();
-  await page.getByText("Filters", { exact: true }).click();
-  await page.getByRole("group", { name: "Filter by type" }).getByRole("link", { name: "Gaming" }).click();
-  await expect(page).toHaveURL(/type=gaming/);
-  await expect(page.getByTestId("awaiting")).toHaveCount(0);
-  const gaming = await page.getByTestId("event").count();
-  expect(gaming).toBeGreaterThan(0);
-  expect(gaming).toBeLessThan(count);
-  await ready(page, "/events");
-  await page.getByText("Filters", { exact: true }).click();
-  const month = page.getByRole("group", { name: "Filter by month" }).getByRole("link").nth(1);
-  await month.click();
-  await expect(page).toHaveURL(/month=\d{4}-\d{2}/);
-  expect(await page.getByTestId("event").count()).toBeLessThan(count);
+  // The filters only list types and months that have upcoming events, and the
+  // built-in list goes stale as real dates pass. So this test brings its own:
+  // a gaming event and a convention, months apart, always in the future.
+  const db = new PrismaClient({ datasourceUrl: "file:./playwright.db" });
+  const stamp = Date.now();
+  const own = await Promise.all([
+    db.event.create({ data: { name: `Filter gaming ${stamp}`, startDate: daysFromNow(30), endDate: daysFromNow(31), city: "Porto", eventType: "gaming" } }),
+    db.event.create({ data: { name: `Filter convention ${stamp}`, startDate: daysFromNow(150), city: "Lisboa", eventType: "convention" } }),
+  ]);
+  try {
+    await ready(page, "/events");
+    const count = await page.getByTestId("event").count();
+    await page.getByText("Filters", { exact: true }).click();
+    await page.getByRole("group", { name: "Filter by type" }).getByRole("link", { name: "Gaming" }).click();
+    await expect(page).toHaveURL(/type=gaming/);
+    await expect(page.getByTestId("awaiting")).toHaveCount(0);
+    const gaming = await page.getByTestId("event").count();
+    expect(gaming).toBeGreaterThan(0);
+    expect(gaming).toBeLessThan(count);
+    await ready(page, "/events");
+    await page.getByText("Filters", { exact: true }).click();
+    const month = page.getByRole("group", { name: "Filter by month" }).getByRole("link").nth(1);
+    await month.click();
+    await expect(page).toHaveURL(/month=\d{4}-\d{2}/);
+    expect(await page.getByTestId("event").count()).toBeLessThan(count);
 
-  // Nothing to scroll sideways on a small phone with the new filters.
-  await page.setViewportSize({ width: 320, height: 640 });
-  await ready(page, "/events");
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    // Nothing to scroll sideways on a small phone with the new filters.
+    await page.setViewportSize({ width: 320, height: 640 });
+    await ready(page, "/events");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  } finally {
+    await db.event.deleteMany({ where: { id: { in: own.map((e) => e.id) } } });
+    await db.$disconnect();
+  }
 });
 
 test("community search ignores case and accents", async ({ browser }) => {
