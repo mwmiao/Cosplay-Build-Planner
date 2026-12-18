@@ -1,5 +1,12 @@
 import { type Page, expect, test } from "@playwright/test";
+import { PrismaClient } from "@prisma/client";
 import { createProject, newUser, register } from "./helpers";
+
+/** UTC midnight `days` from today: event dates are calendar days. */
+function daysFromNow(days: number) {
+  const d = new Date();
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + days));
+}
 
 async function addPart(page: Page, projectId: string, name: string) {
   await page.goto(`/projects/${projectId}/parts/new`);
@@ -82,16 +89,29 @@ test("event filters start folded away and arrive open on a filtered address", as
   await page.setViewportSize({ width: 390, height: 844 });
   // Sorts after "Suspendee", see above.
   await register(page, newUser("Tailor"));
-  await page.goto("/events");
-  const byType = page.getByRole("group", { name: "Filter by type" });
-  const filters = page.getByText("Filters", { exact: true });
-  await expect(filters).toBeVisible();
-  await expect(byType).toBeHidden();
-  await filters.click();
-  await expect(byType).toBeVisible();
+  // The filters only appear when there are upcoming events, and the built-in
+  // list goes stale, so this test brings its own.
+  const db = new PrismaClient({ datasourceUrl: "file:./playwright.db" });
+  const stamp = Date.now();
+  const own = await Promise.all([
+    db.event.create({ data: { name: `Fold gaming ${stamp}`, startDate: daysFromNow(30), city: "Porto", eventType: "gaming" } }),
+    db.event.create({ data: { name: `Fold convention ${stamp}`, startDate: daysFromNow(150), city: "Lisboa", eventType: "convention" } }),
+  ]);
+  try {
+    await page.goto("/events");
+    const byType = page.getByRole("group", { name: "Filter by type" });
+    const filters = page.getByText("Filters", { exact: true });
+    await expect(filters).toBeVisible();
+    await expect(byType).toBeHidden();
+    await filters.click();
+    await expect(byType).toBeVisible();
 
-  await page.goto("/events?type=gaming");
-  await expect(byType).toBeVisible();
+    await page.goto("/events?type=gaming");
+    await expect(byType).toBeVisible();
+  } finally {
+    await db.event.deleteMany({ where: { id: { in: own.map((e) => e.id) } } });
+    await db.$disconnect();
+  }
 });
 
 test("guest banner is a slim strip", async ({ page }) => {
