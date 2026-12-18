@@ -64,7 +64,7 @@ export function EmptyState({
 }) {
   return (
     <div className="border-y border-zinc-300 px-4 py-8 text-left dark:border-zinc-700">
-      <h3 className="font-display text-2xl font-bold uppercase">{title}</h3>
+      <h3 className="font-display text-xl font-bold">{title}</h3>
       {children ? <div className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{children}</div> : null}
       {action ? <div className="mt-4 flex justify-start">{action}</div> : null}
     </div>

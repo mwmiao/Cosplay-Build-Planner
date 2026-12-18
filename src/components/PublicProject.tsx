@@ -60,12 +60,12 @@ export function PublicProject({
     <LightboxGroup images={lightbox}>
     <article className="space-y-6" data-testid="public-project">
       <header className="space-y-2">
-        {/* Same square presentation as the owner's project page. */}
+        {/* Same cover size as the owner's project page. */}
         <div className="flex items-start gap-3">
           {cover ? (
-            <div className="w-20 shrink-0 sm:w-28">
-              <LightboxThumb index={data.images.indexOf(cover)} label={t.lightbox.open(cover.caption ?? data.title)} className="rounded-2xl shadow-sm">
-                <img src={cover.thumbUrl} alt={cover.caption ?? data.title} className="aspect-square w-full object-cover" data-testid="public-cover" />
+            <div className="w-24 shrink-0 sm:w-40">
+              <LightboxThumb index={data.images.indexOf(cover)} label={t.lightbox.open(cover.caption ?? data.title)} className="rounded-lg">
+                <img src={cover.thumbUrl} alt={cover.caption ?? data.title} className="aspect-[4/5] w-full object-cover" data-testid="public-cover" />
               </LightboxThumb>
             </div>
           ) : null}

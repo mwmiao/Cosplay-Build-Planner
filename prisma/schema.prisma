@@ -127,6 +127,9 @@ model ReferenceImage {
   encrypted    Boolean  @default(false)
   width        Int?
   height       Int?
+  /// Main picture: the point kept in view when a slot crops it (percent 0-100; null = default)
+  focusX       Int?
+  focusY       Int?
   caption      String?
   sourceUrl    String?
   createdAt    DateTime @default(now())

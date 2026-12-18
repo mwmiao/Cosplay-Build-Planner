@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Cover } from "@/components/Cover";
 import { CalendarIcon, DownloadIcon, PlusIcon } from "@/components/Icons";
 import { EmptyState, ProgressBar, StatusBadge } from "@/components/ui";
 import { ViewControls } from "@/components/ViewControls";
@@ -51,7 +52,7 @@ export default async function ProjectsPage({
   }
   const { t, f } = await getI18n();
   const archived = search.view === "archived";
-  const { sort, view } = await viewPrefs<Sort>("projects-view", search, SORTS, { sort: "deadline", view: "list" });
+  const { sort, view } = await viewPrefs<Sort>("projects-view", search, SORTS, { sort: "deadline", view: "grid" });
   const projects = await db.project.findMany({
     where: { ownerId: user.id, deletedAt: null, archivedAt: archived ? { not: null } : null },
     include: {
@@ -68,7 +69,7 @@ export default async function ProjectsPage({
         },
       },
       // Only the main picture chosen by the owner (never just the first reference).
-      references: { where: { kind: "cover" }, take: 1, select: { thumbPath: true } },
+      references: { where: { kind: "cover" }, take: 1, select: { thumbPath: true, focusX: true, focusY: true } },
       publication: { select: { id: true } },
     },
   });
@@ -155,32 +156,24 @@ export default async function ProjectsPage({
         )
       ) : (
         <ul
-          className={view === "grid" ? "grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" : "grid grid-cols-1 gap-3 sm:grid-cols-2"}
+          className={view === "grid" ? "grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3" : "sheet"}
           data-testid="projects-list"
           data-layout={view}
         >
           {rows.map(({ p, stats }) => {
             const days = daysUntil(p.deadline);
-            const thumb = p.references[0]?.thumbPath;
-            const image = thumb ? (
-              <img decoding="async"
-                src={`/api/uploads/${thumb}`}
-                alt=""
-                className={view === "grid" ? "aspect-[4/3] w-full object-cover" : "h-20 w-20 shrink-0 rounded-xl object-cover"}
-                loading="lazy"
+            const cover = p.references[0];
+            const image = (
+              <Cover
+                src={cover ? `/api/uploads/${cover.thumbPath}` : null}
+                focus={cover ? { x: cover.focusX, y: cover.focusY } : undefined}
+                name={p.characterName}
+                className={view === "grid" ? "aspect-[4/5] w-full rounded-lg" : "h-24 w-20 shrink-0 rounded-lg"}
               />
-            ) : (
-              <div
-                className={`flex shrink-0 items-center justify-center swatch font-display font-semibold text-brand-700 dark:text-brand-200 ${
-                  view === "grid" ? "aspect-[4/3] w-full text-4xl" : "h-20 w-20 rounded-lg text-2xl"
-                }`}
-              >
-                {p.characterName.slice(0, 1).toUpperCase()}
-              </div>
             );
             const badge = (
               <span
-                className={`shrink-0 rounded-full px-2 text-[11px] font-semibold ${
+                className={`shrink-0 rounded-sm px-2 text-[11px] font-semibold ${
                   p.publication
                     ? "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300"
                     : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400"
@@ -205,34 +198,24 @@ export default async function ProjectsPage({
             if (view === "grid") {
               return (
                 <li key={p.id} className="min-w-0">
-                  <Link
-                    href={`/projects/${p.id}`}
-                    className="card flex h-full flex-col overflow-hidden p-0 transition-colors hover:border-brand-400 dark:hover:border-brand-600"
-                  >
+                  <Link href={`/projects/${p.id}`} className="flex h-full min-w-0 flex-col gap-1 rounded-lg">
                     {image}
-                    <div className="flex min-w-0 flex-1 flex-col gap-1 p-3">
-                      <h2 className="truncate font-semibold">{p.characterName}</h2>
-                      <p className="truncate text-xs text-zinc-600 dark:text-zinc-400">{p.series ?? "—"}</p>
-                      <div className="flex flex-wrap items-center gap-1">
-                        <StatusBadge status={p.status} label={statusLabel(p.status, t)} />
-                        {badge}
-                      </div>
-                      <div className="mt-auto flex items-center gap-2 pt-1">
-                        <ProgressBar value={stats.completion} label={t.projects.completionOf(p.characterName)} />
-                        <span className="text-xs font-semibold tabular-nums">{stats.completion}%</span>
-                      </div>
-                      <div className="text-xs text-zinc-600 dark:text-zinc-400">{deadline}</div>
+                    <h2 className="mt-1 line-clamp-2 break-words font-display text-lg font-bold leading-tight">{p.characterName}</h2>
+                    <p className="truncate text-xs text-zinc-600 dark:text-zinc-400">{p.series ?? "—"}</p>
+                    <div className="mt-auto flex flex-wrap items-center gap-1 pt-1">
+                      <StatusBadge status={p.status} label={statusLabel(p.status, t)} />
+                      {badge}
+                      <span className="ml-auto text-xs font-semibold tabular-nums">{stats.completion}%</span>
                     </div>
+                    <ProgressBar value={stats.completion} label={t.projects.completionOf(p.characterName)} />
+                    <div className="text-xs text-zinc-600 dark:text-zinc-400">{deadline}</div>
                   </Link>
                 </li>
               );
             }
             return (
               <li key={p.id} className="min-w-0">
-                <Link
-                  href={`/projects/${p.id}`}
-                  className="card flex h-full gap-3 transition-colors hover:border-brand-400 dark:hover:border-brand-600"
-                >
+                <Link href={`/projects/${p.id}`} className="sheet-row transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-900">
                   {image}
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2">

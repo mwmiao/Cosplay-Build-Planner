@@ -97,9 +97,9 @@ export default async function ShoppingPage({
         </Link>
       </div>
 
-      <details className="card mb-6">
+      <details className="panel mb-6 border-b py-0">
         <summary className="expander">{S.addItem}</summary>
-        <div className="pt-3">
+        <div className="pb-4 pt-3">
           <AddItemForm projects={projects} defaultCurrency={cur} />
         </div>
       </details>

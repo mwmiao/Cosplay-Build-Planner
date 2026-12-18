@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Barlow_Condensed, Public_Sans } from "next/font/google";
+import { Bricolage_Grotesque, Public_Sans } from "next/font/google";
 import { KeepFormValues } from "@/components/KeepFormValues";
 import { I18nProvider } from "@/i18n/client";
 import { getI18n } from "@/i18n/server";
+import { DEFAULT_PALETTE, THEME_COLORS } from "@/lib/palettes";
 import "./globals.css";
 
-const display = Barlow_Condensed({ subsets: ["latin", "latin-ext"], weight: ["600", "700"], variable: "--font-display", display: "swap" });
+const display = Bricolage_Grotesque({ subsets: ["latin", "latin-ext"], variable: "--font-display", display: "swap" });
 const body = Public_Sans({ subsets: ["latin", "latin-ext"], variable: "--font-body", display: "swap" });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -25,13 +26,13 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#eef0ec" },
-    { media: "(prefers-color-scheme: dark)", color: "#111312" },
+    { media: "(prefers-color-scheme: light)", color: THEME_COLORS[DEFAULT_PALETTE][0] },
+    { media: "(prefers-color-scheme: dark)", color: THEME_COLORS[DEFAULT_PALETTE][1] },
   ],
 };
 
-// Applies the saved theme (or the system preference) before first paint.
-const themeScript = `(function(){try{var t=localStorage.getItem('theme');var d=t==='dark'||((!t||t==='system')&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);}catch(e){}})();`;
+// Applies the saved light/dark choice (or the system preference) and colour theme before first paint.
+const themeScript = `(function(){try{var t=localStorage.getItem('theme');var d=t==='dark'||((!t||t==='system')&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);var c=${JSON.stringify(THEME_COLORS)};var p=localStorage.getItem('palette');if(Object.prototype.hasOwnProperty.call(c,p)){document.documentElement.dataset.palette=p;document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.setAttribute('content',c[p][(m.getAttribute('media')||'').indexOf('dark')>-1?1:0]);});});}}catch(e){}})();`;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { locale } = await getI18n();

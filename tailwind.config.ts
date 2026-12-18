@@ -1,5 +1,9 @@
 import type { Config } from "tailwindcss";
 
+const scale = (name: string, keys: number[]) =>
+  Object.fromEntries(keys.map((k) => [k, `rgb(var(--${name}-${k}) / <alpha-value>)`]));
+const FULL = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+
 const config: Config = {
   content: ["./src/**/*.{ts,tsx}"],
   // A regex in src/lib/backup.ts looks like a utility class and yields CSS that Turbopack rejects.
@@ -8,45 +12,17 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Ultramarine: actions, links, progress.
-        brand: {
-          50: "#eef0fd",
-          100: "#dde1fb",
-          200: "#bcc3f6",
-          300: "#97a1f0",
-          400: "#7682ea",
-          500: "#4b59e0",
-          600: "#2435d6",
-          700: "#1c2ab0",
-          800: "#18238c",
-          900: "#141c6b",
-          950: "#0d1246",
-        },
-        // Highlighter: background behind ink text only.
-        accent: {
-          100: "#f3fac9",
-          300: "#e4f580",
-          500: "#d9f24b",
-          700: "#55630a",
-        },
-        // Cool drafting-paper neutrals replacing Tailwind's zinc.
-        zinc: {
-          50: "#eef0ec",
-          100: "#e4e7e1",
-          200: "#d3d7d0",
-          300: "#b9bdb6",
-          400: "#969c94",
-          500: "#60665f",
-          600: "#50554f",
-          700: "#3a3e39",
-          800: "#262926",
-          900: "#1a1c1b",
-          950: "#111312",
-        },
+        // Values live per colour theme in src/app/globals.css.
+        // brand: actions, links, progress. accent: background behind ink text only. zinc: neutrals.
+        brand: scale("brand", FULL),
+        accent: scale("accent", [100, 300, 500, 700]),
+        zinc: scale("zinc", FULL),
       },
+      // One shape language: 6px on controls, 8px on surfaces and images.
+      borderRadius: { sm: "0.375rem", md: "0.375rem", lg: "0.5rem", xl: "0.5rem", "2xl": "0.5rem" },
       fontFamily: {
         sans: ["var(--font-body)", "system-ui", "-apple-system", "Segoe UI", "sans-serif"],
-        display: ["var(--font-display)", "Arial Narrow", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "system-ui", "sans-serif"],
       },
     },
   },

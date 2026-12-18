@@ -15,7 +15,7 @@ import { getDefaultCurrency } from "@/lib/settings";
 import { ACCEPT_ATTR } from "@/lib/uploads";
 import { idSchema } from "@/lib/validation";
 import { reorderImages } from "../../../references/actions";
-import { ImageCard, lightboxImages } from "../../../references/ImageCard";
+import { ImageCard, coverPublication, lightboxImages } from "../../../references/ImageCard";
 import { UploadForm } from "../../../references/UploadForm";
 import { deletePart, updatePart } from "../../actions";
 import { PartForm } from "../../PartForm";
@@ -47,6 +47,7 @@ export default async function EditPartPage({
     where: { projectId: project.id, kind: "part", partId: part.id },
     orderBy: [{ position: "asc" }, { createdAt: "asc" }],
   });
+  const publication = await coverPublication(project.id);
   const uploaded = Number(search.uploaded ?? 0);
   const reorder = search.reorder === "1" && photos.length > 1;
   const editHref = `/projects/${project.id}/parts/${part.id}/edit`;
@@ -123,7 +124,7 @@ export default async function EditPartPage({
           <LightboxGroup images={lightboxImages(photos)}>
             <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {photos.map((img, i) => (
-                <ImageCard key={img.id} projectId={project.id} image={img} index={i} t={t} />
+                <ImageCard key={img.id} projectId={project.id} image={img} index={i} t={t} publication={publication} />
               ))}
             </ul>
           </LightboxGroup>

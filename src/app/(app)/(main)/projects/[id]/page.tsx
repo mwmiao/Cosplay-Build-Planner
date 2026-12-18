@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
+import { Cover } from "@/components/Cover";
 import { ConfirmButton, PendingButton, SubmitButton } from "@/components/FormBits";
 import { LightboxGroup, LightboxThumb } from "@/components/Lightbox";
 import { Sortable } from "@/components/Sortable";
@@ -20,7 +21,7 @@ import { setProjectArchived } from "../actions";
 import { reorderParts, togglePartDone } from "./parts/actions";
 import { dismissGuide } from "../actions";
 import { deleteReference, updateProgress } from "./references/actions";
-import { lightboxImages } from "./references/ImageCard";
+import { UseAsCover, lightboxImages } from "./references/ImageCard";
 import { ProgressForm } from "./references/ProgressForm";
 import { UploadForm } from "./references/UploadForm";
 
@@ -47,7 +48,7 @@ function SummaryCell({ label, value, sub }: { label: string; value: React.ReactN
   return (
     <div className="min-w-0 border-t border-zinc-300 px-4 py-1.5 even:border-l [&:nth-child(-n+2)]:border-t-0 dark:border-zinc-700">
       <dt className="text-xs font-semibold">{label}</dt>
-      <dd className="break-words font-display text-2xl font-bold leading-tight tabular-nums">{value}</dd>
+      <dd className="break-words font-display text-xl font-bold leading-tight tabular-nums">{value}</dd>
       <dd className="text-xs leading-snug text-zinc-600 dark:text-zinc-400">{sub}</dd>
     </div>
   );
@@ -104,7 +105,7 @@ export default async function ProjectPage({
   const [publication, moderation] = await Promise.all([
     db.publication.findFirst({
       where: { projectId: project.id, ownerId: user.id },
-      select: { id: true, versionAt: true },
+      select: { id: true, versionAt: true, imageMode: true, includeProgress: true },
     }),
     db.moderationAction.findFirst({
       where: { projectId: project.id, ownerId: user.id },
@@ -118,6 +119,7 @@ export default async function ProjectPage({
   const stats = projectStats(project, allParts, ctx);
   const base = stats.base;
   const days = daysUntil(project.deadline);
+  const soon = days !== null && days < 14 && days >= 0;
   const startDays = daysUntil(project.startDate);
   const over = stats.overUnder !== null && stats.overUnder < 0;
 
@@ -198,23 +200,33 @@ export default async function ProjectPage({
       ) : null}
 
       <header className="mb-4">
-        <div className="-mx-4 flex items-start justify-between gap-3 bg-brand-600 px-4 py-4 text-white md:mx-0">
+        <div className="flex items-start gap-3">
           {cover ? (
-            <div className="w-20 shrink-0 sm:w-28">
+            <div className="w-24 shrink-0 sm:w-40">
               <LightboxGroup images={lightboxImages([cover])}>
-                <LightboxThumb index={0} label={t.lightbox.open(project.characterName)} className="!rounded-sm">
-                  <img src={`/api/uploads/${cover.thumbPath}`} alt="" className="aspect-square w-full object-cover" data-testid="project-cover" />
+                <LightboxThumb index={0} label={t.lightbox.open(project.characterName)}>
+                  <img
+                    src={`/api/uploads/${cover.thumbPath}`}
+                    alt=""
+                    className="aspect-[4/5] w-full object-cover"
+                    style={{ objectPosition: `${cover.focusX ?? 50}% ${cover.focusY ?? 30}%` }}
+                    data-testid="project-cover"
+                  />
                 </LightboxThumb>
               </LightboxGroup>
             </div>
-          ) : null}
+          ) : (
+            <Link href={`/projects/${project.id}/edit#cover`} className="block w-24 shrink-0 rounded-lg sm:w-40" aria-label={t.projectForm.cover}>
+              <Cover name={project.characterName} className="aspect-[4/5] w-full rounded-lg" />
+            </Link>
+          )}
           <div className="min-w-0 flex-1">
             <h1 className="page-title break-words">{project.characterName}</h1>
-            <p className="text-white">{[project.series, project.conventionName].filter(Boolean).join(" · ") || P.noSeries}</p>
+            <p className="break-words text-zinc-600 dark:text-zinc-400">{[project.series, project.conventionName].filter(Boolean).join(" · ") || P.noSeries}</p>
             {project.copiedFromTitle && project.copiedFromCreator ? (
-              <p className="text-xs text-white" data-testid="attribution">
+              <p className="break-words text-xs text-zinc-600 dark:text-zinc-400" data-testid="attribution">
                 {project.copiedFromPublicationId ? (
-                  <Link href={`/community/${project.copiedFromPublicationId}`} className="font-medium text-white underline underline-offset-2">
+                  <Link href={`/community/${project.copiedFromPublicationId}`} className="link">
                     {C.basedOn(project.copiedFromTitle, project.copiedFromCreator)}
                   </Link>
                 ) : (
@@ -222,11 +234,11 @@ export default async function ProjectPage({
                 )}
               </p>
             ) : null}
+            <Link href={`/projects/${project.id}/edit`} className="btn-secondary mt-2" aria-label={P.editProject}>
+              <PencilIcon className="h-5 w-5" />
+              <span className="hidden sm:inline">{t.common.edit}</span>
+            </Link>
           </div>
-          <Link href={`/projects/${project.id}/edit`} className="btn shrink-0 border border-white text-white underline underline-offset-2 hover:bg-brand-700" aria-label={P.editProject}>
-            <PencilIcon className="h-5 w-5" />
-            <span className="hidden sm:inline">{t.common.edit}</span>
-          </Link>
         </div>
         <div className="mt-3 flex items-center gap-3">
           <StatusBadge status={project.status} label={statusLabel(project.status, t)} />
@@ -242,15 +254,18 @@ export default async function ProjectPage({
           {P.budgetIn(base)}
         </h2>
         <div role="group" aria-label={P.summary} className="-mx-4 border-b border-zinc-900 dark:border-zinc-200 md:mx-0">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-3 bg-accent-500 px-4 py-2 text-zinc-950">
-            <p className={`font-display text-3xl font-bold uppercase leading-none ${days !== null && days < 14 && days >= 0 ? "underline decoration-2" : ""}`}>
-              {daysLabel(days, t)}
-            </p>
+          <div className="flex flex-wrap items-end justify-between gap-x-3 px-4 py-2">
+            <div>
+              <p className={`font-display text-2xl font-bold leading-tight ${soon ? "text-amber-700 underline decoration-2 dark:text-amber-400" : ""}`}>
+                {daysLabel(days, t)}
+              </p>
+              <span aria-hidden="true" className="block h-1 w-10 bg-accent-500" />
+            </div>
             <p className="text-sm">
               {P.deadline} · {f.date(project.deadline)}
             </p>
           </div>
-          <dl className="grid grid-cols-2">
+          <dl className="grid grid-cols-2 border-t border-zinc-300 dark:border-zinc-700">
             <SummaryCell label={P.paid} value={f.money(stats.paid, base)} sub={P.payments(stats.paidCount)} />
             <SummaryCell
               label={P.planned}
@@ -569,6 +584,7 @@ export default async function ProjectPage({
                       takenAt={dateInput(img.takenAt ?? img.createdAt)}
                       stages={stages}
                     />
+                    <UseAsCover projectId={project.id} image={img} publication={publication} t={t} />
                     <form action={deleteReference.bind(null, project.id, img.id)}>
                       <ConfirmButton className="btn-danger w-full" message={t.refs.deleteConfirm}>
                         {t.refs.delete}
@@ -594,7 +610,7 @@ export default async function ProjectPage({
             {C.title}
           </h2>
           <span
-            className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+            className={`rounded-sm px-2.5 py-0.5 text-xs font-semibold ${
               publication
                 ? "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300"
                 : "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"

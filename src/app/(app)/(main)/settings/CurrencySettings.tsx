@@ -48,13 +48,13 @@ export function LanguagePicker() {
   return (
     <fieldset disabled={pending}>
       <legend className="label">{t.settings.language}</legend>
-      <div className="inline-flex flex-wrap rounded-xl border border-zinc-300 p-1 dark:border-zinc-700">
+      <div className="segmented flex-wrap">
         {LOCALES.map((l) => (
           <label
             key={l}
             lang={l}
-            className={`flex min-h-10 cursor-pointer items-center rounded-lg px-4 text-sm font-medium has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500 ${
-              locale === l ? "bg-brand-600 text-white" : "text-zinc-700 dark:text-zinc-300"
+            className={`flex min-h-11 cursor-pointer items-center rounded-sm px-4 text-sm font-medium has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500 ${
+              locale === l ? "segment-on" : "text-zinc-700 dark:text-zinc-300"
             }`}
           >
             <input

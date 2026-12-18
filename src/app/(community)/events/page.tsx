@@ -182,8 +182,8 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
                   return (
                     <li key={e.id} className="sheet-row items-start" data-testid="event">
                       <div
-                        className={`flex w-14 shrink-0 flex-col items-center justify-center rounded-sm py-2 text-center ${
-                          past ? "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400" : "bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-brand-200"
+                        className={`flex w-14 shrink-0 flex-col items-center justify-center rounded-none border-r-2 bg-transparent py-2 text-center ${
+                          past ? "border-zinc-300 text-zinc-600 dark:border-zinc-700 dark:text-zinc-400" : "border-zinc-900 text-zinc-900 dark:border-zinc-200 dark:text-zinc-100"
                         }`}
                         aria-hidden="true"
                       >
@@ -285,11 +285,11 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
             {E.awaitingTitle}
           </h2>
           <p className="hint mb-2">{E.awaitingHint}</p>
-          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <ul className="sheet">
             {awaiting.map((o) => {
               const map = mapsLink({ venue: o.usualVenue, address: o.usualAddress, city: o.city ?? "" });
               return (
-                <li key={o.id} className="card p-3">
+                <li key={o.id} className="sheet-row block">
                   <div className="font-semibold">{o.name}</div>
                   <p className="text-sm text-zinc-600 dark:text-zinc-400">
                     {[(E.types as Record<string, string>)[o.eventType], o.usualVenue, o.city].filter(Boolean).join(" · ")}

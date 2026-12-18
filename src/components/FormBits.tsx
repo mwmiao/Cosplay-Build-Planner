@@ -71,7 +71,7 @@ export function ConfirmButton({
 /** Sticky footer bar that keeps the main form action within thumb reach on phones. */
 export function StickyActions({ children }: { children: React.ReactNode }) {
   return (
-    <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 -mx-4 mt-6 border-t border-zinc-200 bg-zinc-50/95 px-4 py-3 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95 md:static md:mx-0 md:border-0 md:bg-transparent md:px-0 md:backdrop-blur-none">
+    <div className="sticky-actions sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 -mx-4 mt-6 border-t border-zinc-200 bg-zinc-50/95 px-4 py-3 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95 md:static md:mx-0 md:border-0 md:bg-transparent md:px-0 md:backdrop-blur-none">
       <div className="flex flex-wrap gap-2 sm:gap-3">{children}</div>
     </div>
   );
