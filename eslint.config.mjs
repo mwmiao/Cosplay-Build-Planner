@@ -3,7 +3,8 @@ import jsxA11y from "eslint-plugin-jsx-a11y";
 
 // Same rules as the old .eslintrc.json.
 export default [
-  { ignores: ["node_modules/", ".next/", "data/", "dist/", "test-results/", "prisma/", "public/"] },
+  // .claude/ holds agent worktrees (full copies of the repo); graphify-out/ is generated.
+  { ignores: ["node_modules/", ".next/", "data/", "dist/", "test-results/", "prisma/", "public/", ".claude/", "graphify-out/"] },
   ...nextCoreWebVitals,
   { rules: jsxA11y.flatConfigs.recommended.rules }, // the plugin itself is already registered by eslint-config-next
   {
