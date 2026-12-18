@@ -74,7 +74,9 @@ test("guest: private projects with encrypted images, limits, no publishing, then
   expect(plain.some((f) => f.endsWith(".enc"))).toBe(false);
   await page.goto(`/projects/${projectId}/references`);
   const newSrc = await page.getByTestId("image-card").locator("img").getAttribute("src");
-  expect((await page.request.get(newSrc!)).status()).toBe(200);
+  // Fetch it from the page, like the <img> does. page.request would reuse the keep-alive
+  // socket from before registering; Node closes idle sockets after 5 s, and that race gave ECONNRESET in CI.
+  expect(await page.evaluate(async (src) => (await fetch(src)).status, newSrc!)).toBe(200);
   await page.goto(`/projects/${projectId}/publish`);
   await expect(page.getByRole("heading", { name: "Publish to Community" })).toBeVisible();
 });
