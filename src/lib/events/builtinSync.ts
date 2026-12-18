@@ -1,5 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
+import { Prisma } from "@prisma/client";
 import { db } from "../db";
 import { BUILTIN_EVENTS, BUILTIN_ORGANISERS, type BuiltinEvent } from "./builtin";
 import { diffFields } from "./diff";
@@ -46,8 +47,15 @@ async function syncOrganisers() {
       await db.instagramSource.create({ data: { username: instagram, displayName: o.name, organiserId: organiser.id } });
     }
   }
-  await db.setting.create({ data: { key: "organisers.seeded", value: new Date().toISOString() } });
+  // Upsert: a sync that already finished must not make this one fail.
+  await db.setting.upsert({
+    where: { key: "organisers.seeded" },
+    create: { key: "organisers.seeded", value: new Date().toISOString() },
+    update: {},
+  });
 }
+
+const isUniqueViolation = (err: unknown) => err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002";
 
 async function syncEvents() {
   const organisers = new Map((await db.organiser.findMany({ select: { id: true, name: true } })).map((o) => [o.name, o.id]));
@@ -57,17 +65,22 @@ async function syncEvents() {
     const row = await db.event.findUnique({ where: { externalKey: key } });
     const data = fields(e);
     if (!row) {
-      await db.event.create({
-        data: {
-          ...data,
-          status: "approved",
-          source: "builtin",
-          externalKey: key,
-          builtinHash: hash,
-          capturedAt: new Date(),
-          organiserId: e.organiser ? (organisers.get(e.organiser) ?? null) : null,
-        },
-      });
+      try {
+        await db.event.create({
+          data: {
+            ...data,
+            status: "approved",
+            source: "builtin",
+            externalKey: key,
+            builtinHash: hash,
+            capturedAt: new Date(),
+            organiserId: e.organiser ? (organisers.get(e.organiser) ?? null) : null,
+          },
+        });
+      } catch (err) {
+        // Another sync added it a moment ago: same data, nothing to do.
+        if (!isUniqueViolation(err)) throw err;
+      }
       continue;
     }
     if (row.builtinHash === hash) continue;
@@ -84,23 +97,27 @@ async function syncEvents() {
   }
 }
 
-let running: Promise<void> | null = null;
-let doneAt = 0;
+// Next.js loads this module more than once in one process (the start-up jobs from
+// instrumentation.ts and the pages are separate bundles), so the lock lives on
+// globalThis, like the Prisma client in ../db. Otherwise two copies sync at once.
+type SyncState = { running: Promise<void> | null; doneAt: number };
+const shared = globalThis as unknown as { builtinSync?: SyncState };
+const state: SyncState = (shared.builtinSync ??= { running: null, doneAt: 0 });
 
 /** Brings the built-in data up to date once per process (and at most every 10 minutes). */
 export function ensureBuiltinData(): Promise<void> {
-  if (running) return running;
-  if (Date.now() - doneAt < 10 * 60_000) return Promise.resolve();
-  running = (async () => {
+  if (state.running) return state.running;
+  if (Date.now() - state.doneAt < 10 * 60_000) return Promise.resolve();
+  state.running = (async () => {
     try {
       await syncOrganisers();
       await syncEvents();
-      doneAt = Date.now();
+      state.doneAt = Date.now();
     } catch (err) {
       console.error("Updating built-in events failed", err);
     } finally {
-      running = null;
+      state.running = null;
     }
   })();
-  return running;
+  return state.running;
 }
